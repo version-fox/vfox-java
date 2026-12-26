@@ -77,6 +77,19 @@ assert(
     "windows mklink:\n" .. win_cmd
 )
 assert(win_cmd:find("fsutil reparsepoint query", 1, true), "windows checks for a link first:\n" .. win_cmd)
+assert(win_cmd:find("& (if exist ", 1, true), "windows closes the if block before rmdir:\n" .. win_cmd)
+assert(
+    win_cmd:find('Not a link, left alone: "C:\\Users\\t\\.jdks\\21-tem"', 1, true),
+    "windows quotes the skipped path:\n" .. win_cmd
+)
+local win_special = idea_links.link_command(
+    "C:\\Users\\Jane (Work) & Co\\.jdks\\21-tem",
+    "C:\\Program Files\\Java\\jdk-21"
+)
+assert(
+    win_special:find('Not a link, left alone: "C:\\Users\\Jane (Work) & Co\\.jdks\\21-tem"', 1, true),
+    "windows quotes parentheses and ampersands in the skipped path:\n" .. win_special
+)
 local win_unlink = idea_links.unlink_command("C:\\Users\\t\\.jdks\\21-tem")
 assert(win_unlink:find("fsutil reparsepoint query", 1, true), "windows unlink checks first:\n" .. win_unlink)
 assert(win_unlink:find("exit /b 0", 1, true), "windows unlink always succeeds:\n" .. win_unlink)
