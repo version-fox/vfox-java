@@ -85,12 +85,14 @@ local cases = 0
 -- $GRADLE_USER_HOME/jdks replaces ~/.gradle/jdks. The vfox-managed JAVA_HOME
 -- below does hold a JDK, so only the .vfox filter keeps it out.
 local custom_jdk = "/custom/gradle/jdks/eclipse_adoptium-21-amd64-linux.2"
+files[norm(custom_jdk .. "/bin/javac")] = ""
 files[norm(custom_jdk .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "21.0.8+9-LTS",
     JAVA_VERSION = "21.0.8",
     SEMANTIC_VERSION = "21.0.8+9",
 })
+files[norm("/home/test/.vfox/sdks/java/bin/javac")] = ""
 files[norm("/home/test/.vfox/sdks/java/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "25.0.4+7-LTS",
