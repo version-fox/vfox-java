@@ -12,6 +12,8 @@ vfox lists what the plugin found and links what you pick. `vfox link --detect -y
 
 ## What it finds
 
+Unreleased: `vfox link --detect java` looks for both a `release` file and `bin/javac` (`bin\javac.exe` on Windows). A runtime without the compiler no longer takes the name of a JDK of the same build.
+
 - Gradle's provisioning folder (`$GRADLE_USER_HOME/jdks`, `~/.gradle/jdks` by default)
 - IntelliJ IDEA's folder (`~/.jdks`, `~/Library/Java/JavaVirtualMachines` on macOS)
 - The system directories (`/usr/lib/jvm`, `/Library/Java/JavaVirtualMachines` on macOS, `C:\Program Files\*` on Windows, where winget, Chocolatey and the vendor installers land too)

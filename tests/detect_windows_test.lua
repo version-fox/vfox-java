@@ -83,6 +83,7 @@ end
 local cases = 0
 
 local win_jdk = "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.8.9-hotspot"
+files[norm(win_jdk .. "/bin/javac.exe")] = ""
 files[norm(win_jdk .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "21.0.8+9-LTS",
@@ -107,6 +108,7 @@ dirs[norm("C:\\Users\\test\\.asdf\\installs\\java")] = {}
 dirs[norm("C:\\Users\\test\\.local\\share\\mise\\installs\\java")] = { "temurin-21.0.12" }
 dirs[norm("C:\\Users\\test\\.jabba\\jdk")] = {}
 local gradle_win = "C:\\Users\\test\\.gradle\\jdks\\eclipse_adoptium-17-amd64-windows.2"
+files[norm(gradle_win .. "/bin/javac.exe")] = ""
 files[norm(gradle_win .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "17.0.21+9",
@@ -116,6 +118,7 @@ files[norm(gradle_win .. "/release")] = release({
 dirs[norm("C:\\Users\\test\\.gradle\\jdks")] = { "eclipse_adoptium-17-amd64-windows.2" }
 -- mise on Windows keeps the same layout as elsewhere.
 local mise_win = "C:\\Users\\test\\.local\\share\\mise\\installs\\java\\temurin-21.0.12"
+files[norm(mise_win .. "/bin/javac.exe")] = ""
 files[norm(mise_win .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "21.0.12+7-LTS",
@@ -124,6 +127,7 @@ files[norm(mise_win .. "/release")] = release({
 })
 -- Scoop nests builds under apps/<app>/<version> with a current link.
 local scoop_current = "C:\\Users\\test\\scoop\\apps\\temurin-lts-jdk\\current"
+files[norm(scoop_current .. "/bin/javac.exe")] = ""
 files[norm(scoop_current .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "17.0.22+7",
@@ -147,6 +151,15 @@ assert(versions["21.0.12+7-tem"] == mise_win, "windows mise jdk")
 assert(versions["17.0.22+7-tem"] == scoop_current, "windows scoop jdk via deep scan")
 assert(found_notes[mise_win] == "installed by mise", "windows mise note")
 assert(found_notes[scoop_current] == "installed by Scoop", "windows scoop note")
+cases = cases + 1
+
+files[norm(win_jdk .. "/bin/javac.exe")] = nil
+files[norm(win_jdk .. "/bin/java.exe")] = ""
+local without_compiler = plugin:Detect({})
+assert(#without_compiler == #found - 1, "keep the other Windows JDKs")
+for _, item in ipairs(without_compiler) do
+    assert(item.path ~= win_jdk, "a Windows runtime without javac.exe is not a JDK")
+end
 cases = cases + 1
 
 print("PASS: " .. cases .. " Detect Windows cases")

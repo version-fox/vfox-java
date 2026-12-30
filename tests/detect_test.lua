@@ -77,6 +77,7 @@ local function release(fields)
 end
 
 local function add_jdk(home, fields)
+    files[norm(home .. "/bin/javac")] = ""
     files[norm(home .. "/release")] = release(fields)
     local parent = norm(home:match("^(.*)[/\\][^/\\]+$") or "")
     if parent ~= "" then
@@ -258,6 +259,21 @@ assert(found[1].path == "/home/test/.gradle/jdks/eclipse_adoptium-17-amd64-linux
 assert(found[1].note == "provisioned by Gradle", "gradle prototype note: " .. tostring(found[1].note))
 cases = cases + 1
 
+-- A JRE may have the same release file as a JDK, even without IMAGE_TYPE.
+-- It must not take the name the JDK needs (vfox-java#141).
+reset()
+local jre = "/usr/lib/jvm/java-21-openjdk"
+local jdk = "/usr/lib/jvm/temurin-21"
+local build = { IMPLEMENTOR = "Eclipse Adoptium", JAVA_RUNTIME_VERSION = "21.0.8+9-LTS" }
+files[norm(jre .. "/release")] = release(build)
+files[norm(jre .. "/bin/java")] = ""
+dirs[norm("/usr/lib/jvm")] = { "java-21-openjdk" }
+assert(#plugin:Detect({}) == 0, "a runtime without javac must not be linked as a JDK")
+add_jdk(jdk, build)
+found = plugin:Detect({})
+assert(#found == 1 and found[1].path == jdk, "only the JDK should be offered for this build")
+cases = cases + 1
+
 -- Several roots and duplicates: the same Temurin 21.0.8+9-tem shows up
 -- through SDKMAN and /opt, and the first path wins. A vfox-managed copy
 -- would never be reached through these roots.
@@ -329,6 +345,7 @@ add_jdk("/home/test/.jabba/jdk/jbr-21.0.5", {
     JAVA_VERSION = "21.0.5",
 })
 local linuxbrew_home = "/home/linuxbrew/.linuxbrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+files[norm(linuxbrew_home .. "/bin/javac")] = ""
 files[norm(linuxbrew_home .. "/release")] = release({
     IMPLEMENTOR = "N/A",
     JAVA_RUNTIME_VERSION = "17.0.21+9",
@@ -361,6 +378,7 @@ cases = cases + 1
 -- The CI runner tool cache nests JDKs two levels down.
 reset()
 local cached_home = "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.8-9/x64"
+files[norm(cached_home .. "/bin/javac")] = ""
 files[norm(cached_home .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "21.0.8+9-LTS",

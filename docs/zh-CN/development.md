@@ -114,6 +114,8 @@ vfox plugin run . ParseLegacyFile --input '{"filename":".sdkmanrc","filepath":"/
 
 `lib/detect_jdk.lua` 读每个候选目录的 `release` 文件。版本号取运行时的版本，没有则取 `JAVA_RUNTIME_VERSION` 开头的版本加构建号，GraalVM 系取自己的版本号，再加上 `IMPLEMENTOR` 对应的简称，有 JavaFX 的再加 `-fx`，OpenJDK 不加后缀。系统自带的 OpenJDK 映射到无后缀；路径里没有 oracle 的 Oracle Corporation 仍视为 OpenJDK，否则为 `oracle`。Mandrel 的文件就是它基于的 Temurin JDK，没有 Mandrel 自己的版本号，所以会报成 Temurin；没有自己版本号的 Liberica NIK 会报成 Liberica；两种情况下 JDK 本身都能正常使用。认不出的厂商不编造后缀，直接用无后缀的版本号。
 
+未发布：只有在同一个 JDK 主目录里同时找到 `release` 和 `bin/javac`（Windows 上为 `bin\javac.exe`）才会报告该目录。JRE 也可能带有 `release` 文件，而且不一定有 `IMAGE_TYPE` 字段。
+
 `tests/detect_test.lua`（另有 `detect_env_test.lua`、`detect_darwin_test.lua` 和 `detect_windows_test.lua` 分别覆盖环境变量、macOS 和 Windows 的目录）通过 `test.load` 传入平台和环境（`os`、`arch`、`env`），伪造目录列表和 `release` 文件（`io.popen`、`io.open`）而不碰真实的 JDK，覆盖命名规则、macOS 的 bundle 和 Homebrew keg、asdf/mise/jabba/Linuxbrew、Windows 上的 Scoop 嵌套目录和 mise、重复版本和绝不能上报的 `.vfox` 目录。
 
 ## 添加发行版
