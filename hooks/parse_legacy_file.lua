@@ -119,8 +119,11 @@ function PLUGIN:ParseLegacyFile(ctx)
     local javaVersion
 
     for line in io.lines(filepath) do
-        if strings.has_prefix(line, "java=") then
-            javaVersion = strings.trim_prefix(line, "java=")
+        -- SDKMAN's __sdkman_normalise drops the comment and all whitespace
+        -- before looking at the candidate name or its identifier.
+        local entry = line:gsub("#.*", ""):gsub("%s", "")
+        javaVersion = entry:match("^java=(.*)$")
+        if javaVersion then
             break
         end
     end

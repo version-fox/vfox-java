@@ -62,6 +62,13 @@ local cases = {
     { "java=21.0.3-tem\n", { "21.0.8+9-tem", "21.0.12+8-tem" }, "21.0.12+8-tem" },
     -- SDKMAN's build numbers count its own rebuilds, so they select the release.
     { "java=21.0.8+1.1-tem\n", { "21.0.8+9-tem", "21.0.12+8-tem" }, "21.0.8+9-tem" },
+    -- SDKMAN strips comments and whitespace before it reads the entry (vfox-java#140).
+    { "java=21.0.5-tem \n", { "21.0.5+11-tem" }, "21.0.5+11-tem" },
+    { "java=21.0.5-tem # LTS\n", { "21.0.5+11-tem" }, "21.0.5+11-tem" },
+    { "java = 21.0.5-tem\n", { "21.0.5+11-tem" }, "21.0.5+11-tem" },
+    { "  java=21.0.5-tem\n", { "21.0.5+11-tem" }, "21.0.5+11-tem" },
+    { "# java=17-tem\nmaven=3.9.9\n\tjava\t=21.0.5 +11-tem#pin\r\n", { "17-tem", "21.0.5+11-tem" }, "21.0.5+11-tem" },
+    { "maven=3.9.9 # java=17-tem\n  # java=21-tem\n", { "17-tem", "21-tem" }, nil },
     -- Windows line endings, as Set-Content writes them.
     { "java=21.0.8-tem\r\nmaven=3.9.9\r\n", { "21.0.8+9-tem" }, "21.0.8+9-tem" },
     -- SDKMAN's JetBrains is jbr and its JavaFX builds are 21.0.12.fx-zulu or,
