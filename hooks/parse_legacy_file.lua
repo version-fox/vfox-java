@@ -122,8 +122,8 @@ function PLUGIN:ParseLegacyFile(ctx)
         -- SDKMAN's __sdkman_normalise drops the comment and all whitespace
         -- before looking at the candidate name or its identifier.
         local entry = line:gsub("#.*", ""):gsub("%s", "")
-        -- SDKMAN applies each entry in order, so the last Java entry wins.
-        javaVersion = entry:match("^java=(.*)$") or javaVersion
+        -- A later empty entry must not clear the last non-empty Java value.
+        javaVersion = entry:match("^java=(.+)$") or javaVersion
     end
 
     if not javaVersion then

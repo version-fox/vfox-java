@@ -69,7 +69,11 @@ local cases = {
     { "  java=21.0.5-tem\n", { "21.0.5+11-tem" }, "21.0.5+11-tem" },
     { "# java=17-tem\nmaven=3.9.9\n\tjava\t=21.0.5 +11-tem#pin\r\n", { "17-tem", "21.0.5+11-tem" }, "21.0.5+11-tem" },
     { "maven=3.9.9 # java=17-tem\n  # java=21-tem\n", { "17-tem", "21-tem" }, nil },
-    -- SDKMAN applies each entry in order. The last Java entry wins.
+    -- An empty Java entry must not erase a previous selection.
+    { "java=17.0.13-tem\njava=\n", { "17.0.13+11-tem" }, "17.0.13+11-tem" },
+    { "java=17.0.13-tem\njava= # pick later\n", { "17.0.13+11-tem" }, "17.0.13+11-tem" },
+    { "java=\njava = \t# pick later\r\n", { "17.0.13+11-tem" }, nil },
+    -- SDKMAN applies entries in order. The last non-empty Java entry wins.
     { "java = 17.0.13-tem\njava=21.0.5-tem\n", { "17.0.13+11-tem", "21.0.5+11-tem" }, "21.0.5+11-tem" },
     { "java=21-tem\njava=17-tem\nmaven=3.9.9\n# java=21-tem\n", { "17-tem", "21-tem" }, "17-tem" },
     -- Windows line endings, as Set-Content writes them.
