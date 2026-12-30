@@ -12,6 +12,8 @@ vfox 会列出插件找到的 JDK，选中哪个就链接哪个；`vfox link --d
 
 ## 会找到哪些地方
 
+未发布：`vfox link --detect java` 会同时检查 `release` 文件和 `bin/javac`（Windows 上为 `bin\javac.exe`）。没有编译器的运行时不会再占用同一构建版本的 JDK 名称。
+
 - Gradle 的目录（`$GRADLE_USER_HOME/jdks`，默认是 `~/.gradle/jdks`）
 - IntelliJ IDEA 的目录（`~/.jdks`，macOS 上是 `~/Library/Java/JavaVirtualMachines`）
 - 系统目录（`/usr/lib/jvm`，macOS 上是 `/Library/Java/JavaVirtualMachines`，Windows 上是 `C:\Program Files\*`，winget、Chocolatey 和厂商安装包最终也都装在这里）

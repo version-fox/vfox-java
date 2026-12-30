@@ -114,6 +114,8 @@ vfox plugin run . ParseLegacyFile --input '{"filename":".sdkmanrc","filepath":"/
 
 `lib/detect_jdk.lua` reads each candidate's `release` file. The version is the runtime version (`SEMANTIC_VERSION`, else the leading `release+build` of `JAVA_RUNTIME_VERSION`), GraalVM's own version (`GRAALVM_VERSION`) for that family, then `-<short name>` from `IMPLEMENTOR` and `-fx` where `MODULES` mentions JavaFX, with no suffix for OpenJDK. System OpenJDKs (Ubuntu, Debian, `N/A`) map to no suffix; Oracle Corporation without `oracle` in the path stays OpenJDK, otherwise it is `oracle`. Mandrel's release file is the Temurin JDK it was built from, with no Mandrel version of its own, so it reports as Temurin (`tem`), and Liberica NIK without its own `GRAALVM_VERSION` reports as Liberica (`librca`); both stay usable JDKs under those names. Unknown vendors report with no suffix instead of a made-up one.
 
+Unreleased: detection requires a compiler in the same home as the `release` file. It checks for `bin/javac` (`bin\javac.exe` on Windows) without running it. A JRE can have a `release` file with no `IMAGE_TYPE` field.
+
 `tests/detect_test.lua` (plus `detect_env_test.lua`, `detect_darwin_test.lua` and `detect_windows_test.lua` for the environment, macOS and Windows roots) takes the platform and the environment through `test.load` (`os`, `arch`, `env`), fakes the directory listings and `release` files (`io.popen`, `io.open`) instead of touching real JDKs, and covers the naming, the macOS bundles and Homebrew kegs (`Contents/Home`, `libexec/openjdk.jdk/Contents/Home`), asdf/mise/jabba/Linuxbrew homes, Scoop's nested apps and mise on Windows, duplicate versions (the first path wins) and the `.vfox`-managed homes that must never be reported.
 
 ## Adding a distribution

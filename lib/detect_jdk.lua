@@ -365,19 +365,34 @@ function detect.version_for(fields, home)
     return version
 end
 
+--- A JRE can have the same release information as a JDK, and not every
+--- runtime has an IMAGE_TYPE field. Check for the compiler without running it.
+local function is_jdk(home)
+    if not read_file(detect.join(home, "release")) then
+        return false
+    end
+    local compiler = RUNTIME and RUNTIME.osType == "windows" and "javac.exe" or "javac"
+    local file = io.open(detect.join(detect.join(home, "bin"), compiler), "r")
+    if not file then
+        return false
+    end
+    file:close()
+    return true
+end
+
 --- Returns the JDK home under dir, or nil. dir itself may be the home
 --- (release at its top), a macOS bundle (Contents/Home), or a Homebrew keg
 --- (libexec/openjdk.jdk/Contents/Home).
 local function jdk_home(dir)
-    if read_file(detect.join(dir, "release")) then
+    if is_jdk(dir) then
         return dir
     end
     local bundle = detect.join(dir, "Contents/Home")
-    if read_file(detect.join(bundle, "release")) then
+    if is_jdk(bundle) then
         return bundle
     end
     local brew = detect.join(detect.join(dir, "libexec/openjdk.jdk"), "Contents/Home")
-    if read_file(detect.join(brew, "release")) then
+    if is_jdk(brew) then
         return brew
     end
     return nil

@@ -78,6 +78,7 @@ end
 local cases = 0
 
 local bundle_home = "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
+files[norm(bundle_home .. "/bin/javac")] = ""
 files[norm(bundle_home .. "/release")] = release({
     IMPLEMENTOR = "Eclipse Adoptium",
     JAVA_RUNTIME_VERSION = "21.0.8+9-LTS",
@@ -86,6 +87,7 @@ files[norm(bundle_home .. "/release")] = release({
 })
 dirs[norm("/Library/Java/JavaVirtualMachines")] = { "temurin-21.jdk" }
 local brew_home = "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+files[norm(brew_home .. "/bin/javac")] = ""
 files[norm(brew_home .. "/release")] = release({
     IMPLEMENTOR = "N/A",
     JAVA_RUNTIME_VERSION = "21.0.8+9",
@@ -112,6 +114,11 @@ for _, item in ipairs(found) do
 end
 assert(versions[bundle_home] == "21.0.8+9-tem", "macOS bundle reports Contents/Home as tem")
 assert(versions[brew_home] == "21.0.8+9", "homebrew keg reports its Home as open")
+cases = cases + 1
+
+files[norm(bundle_home .. "/bin/javac")] = nil
+files[norm(brew_home .. "/bin/javac")] = nil
+assert(#plugin:Detect({}) == 0, "a bundle and a keg without javac are runtimes")
 cases = cases + 1
 
 print("PASS: " .. cases .. " Detect macOS cases")
