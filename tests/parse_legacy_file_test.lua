@@ -69,6 +69,9 @@ local cases = {
     { "  java=21.0.5-tem\n", { "21.0.5+11-tem" }, "21.0.5+11-tem" },
     { "# java=17-tem\nmaven=3.9.9\n\tjava\t=21.0.5 +11-tem#pin\r\n", { "17-tem", "21.0.5+11-tem" }, "21.0.5+11-tem" },
     { "maven=3.9.9 # java=17-tem\n  # java=21-tem\n", { "17-tem", "21-tem" }, nil },
+    -- SDKMAN applies each entry in order. The last Java entry wins.
+    { "java = 17.0.13-tem\njava=21.0.5-tem\n", { "17.0.13+11-tem", "21.0.5+11-tem" }, "21.0.5+11-tem" },
+    { "java=21-tem\njava=17-tem\nmaven=3.9.9\n# java=21-tem\n", { "17-tem", "21-tem" }, "17-tem" },
     -- Windows line endings, as Set-Content writes them.
     { "java=21.0.8-tem\r\nmaven=3.9.9\r\n", { "21.0.8+9-tem" }, "21.0.8+9-tem" },
     -- SDKMAN's JetBrains is jbr and its JavaFX builds are 21.0.12.fx-zulu or,

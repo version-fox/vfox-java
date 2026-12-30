@@ -6,7 +6,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
-- A [`.sdkmanrc`](sdkmanrc.md) entry such as `java = 21.0.8-tem # LTS` now selects the project's JDK. In 0.6.6, spaces or a comment could leave the global JDK in use.
+- A [`.sdkmanrc`](sdkmanrc.md) entry such as `java = 21.0.8-tem # LTS` now selects the project's JDK. In 0.6.6, spaces or a comment could leave the global JDK in use. If several lines set `java`, the last one wins.
 
 ## 0.6.6 (2026-11-10)
 

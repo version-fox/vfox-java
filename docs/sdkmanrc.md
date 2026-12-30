@@ -9,7 +9,7 @@ vfox can read `.sdkmanrc`, the project file of [SDKMAN](https://sdkman.io/), thr
 java=21.0.8-tem
 ```
 
-The plugin reads the first `java=` line and ignores other tools such as `maven=3.9.9`.
+The plugin reads the last `java=` line and ignores other tools such as `maven=3.9.9`.
 
 Unreleased: like [SDKMAN](https://github.com/sdkman/sdkman-cli/blob/6446bf90f7b643eb2d877beac7a463273cfc4fb9/src/main/bash/sdkman-env.sh#L183-L187), the plugin drops the first `#` and everything after it on each line, then removes all whitespace. So `java = 21.0.8-tem # LTS` selects the same JDK as `java=21.0.8-tem`.
 
