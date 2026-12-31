@@ -117,6 +117,10 @@ vfox 通过这个插件读取 SDKMAN 的 `.sdkmanrc` 里的 `java=` 一行，并
 
 什么时候该用这个插件、其余的命令以及它们的差别，见 [docs/zh-CN/sdkman.md](docs/zh-CN/sdkman.md)。
 
+## 原生头文件与库（未发布）
+
+存在相应目录时，`vfox include-path java` 和 `vfox lib-path java` 会打印 JDK 的 `include` 和 `lib` 目录。原生构建还需要 `include` 下的平台子目录，例如 `include/linux`、`include/win32` 或 `include/darwin`。
+
 ## 文档
 
 **使用插件**
