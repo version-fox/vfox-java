@@ -7,6 +7,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 ## Unreleased
 
 - [`vfox link --detect java`](link.md) skips JREs without a compiler. In 0.6.6 a linked JRE could make `vfox install` report that the JDK of the same build was already installed.
+- A [`.sdkmanrc`](sdkmanrc.md) entry such as `java = 21.0.8-tem # LTS` now selects the project's JDK. In 0.6.6, spaces or a comment could leave the global JDK in use. If several lines set `java`, the last non-empty value wins.
 
 ## 0.6.6 (2026-11-10)
 

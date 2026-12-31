@@ -9,7 +9,9 @@ vfox 可以通过这个插件，把 [SDKMAN](https://sdkman.io/) 的项目文件
 java=21.0.8-tem
 ```
 
-只读取 `java=` 这一行。其他行，例如 `maven=3.9.9`，与这个插件无关。
+0.6.6 版读取第一行以 `java=` 开头的配置，忽略 `maven=3.9.9` 等其他工具的配置。
+
+未发布：和 [SDKMAN](https://github.com/sdkman/sdkman-cli/blob/6446bf90f7b643eb2d877beac7a463273cfc4fb9/src/main/bash/sdkman-env.sh#L183-L187) 一样，插件会去掉每行的第一个 `#` 及其后的内容，再删除所有空白字符。因此，`java = 21.0.8-tem # LTS` 和 `java=21.0.8-tem` 选中的是同一个 JDK。如果多行指定了 `java`，则以最后一个非空值为准。空的 `java=` 或 `java= # pick later` 不会清除之前的选择。
 
 ## 使用方法
 
