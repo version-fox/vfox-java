@@ -6,6 +6,7 @@
 
 ## 未发布
 
+- `vfox install` 支持用 `28-ea+15`、`26-ea+13-graal` 等版本名安装 [EA 构建](versions.md#早期访问ea构建)。现在 `vfox install --all` 可以安装 `vfox use --project` 写入 `.vfox.toml` 的 EA 构建。
 - [`vfox link --detect java`](link.md) 会跳过没有编译器的 JRE。0.6.6 版可能把 JRE 链接为同一版本的 JDK，导致之后安装 JDK 时提示已安装。
 - [`.sdkmanrc`](sdkmanrc.md) 中的 `java = 21.0.8-tem # LTS` 等配置现在能选中项目指定的 JDK。0.6.6 版遇到空白字符或注释时可能仍使用全局 JDK。如果多行指定了 `java`，则以最后一个非空值为准。
 

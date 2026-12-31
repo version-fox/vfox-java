@@ -93,6 +93,8 @@ vfox install java@28.ea.15-open    # 28-ea+15
 
 The installed name uses Foojay's spelling, `28-ea+19`, and `vfox use java@28-ea+19` takes it as it is. `vfox search` lists GA releases only. Foojay lists early-access builds for OpenJDK, Temurin, Zulu, SapMachine, GraalVM and GraalVM Community, among others. Vendors remove old ones from their servers while Foojay keeps the record, so an old build may fail to download.
 
+In the unreleased version, `vfox install` also accepts the installed name, with or without a distribution. For example, `28-ea+15` and `28.ea.15` select the same OpenJDK build. This also works with `vfox install --all` when a project pins the installed name in `.vfox.toml`.
+
 ## Searching
 
 ```bash

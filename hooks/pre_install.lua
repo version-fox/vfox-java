@@ -47,7 +47,14 @@ end
 --- @param ctx PreInstallContext
 --- @return table Version information
 function PLUGIN:PreInstall(ctx)
-    local distribution_version = distribution_version_parser.parse_version(ctx.version)
+    -- Read installed names like 28-ea+15 and 26-ea+13-graal before
+    -- parse_version splits on the hyphen that introduces the distribution.
+    local version = ctx.version
+    local major, build, suffix = version:match("^(%d+)%-ea%+(%d+)(.*)$")
+    if major and (suffix == "" or suffix:sub(1, 1) == "-") then
+        version = major .. ".ea." .. build .. suffix
+    end
+    local distribution_version = distribution_version_parser.parse_version(version)
     if not distribution_version then
         error("Could not extract a valid distribution: " .. ctx.version)
     end

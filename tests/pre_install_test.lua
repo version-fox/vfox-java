@@ -761,6 +761,23 @@ check("21.0.5+63130-jb", "21.0.5+63130-jb", false)
 check("25.0.2-open", "25.0.2+10", false)
 check("openjdk-25.0.2", "25.0.2+10", false)
 
+-- vfox use --project writes the installed name to .vfox.toml. Installing
+-- from that name must pick the same build, with or without a distribution.
+for _, version in ipairs({ "28.ea.15", "26.ea.13-graal" }) do
+    local installed = plugin:PreInstall({ version = version })
+    local pinned = plugin:PreInstall({ version = installed.version })
+    assert(pinned.version == installed.version and pinned.url == installed.url, installed.version .. ": build changed")
+end
+
+-- A partial build number or an unknown distribution still fails before a lookup.
+for _, version in ipairs({ "28-ea+15x", "28-ea+15-unknown" }) do
+    requests = {}
+    local ok, err = pcall(plugin.PreInstall, plugin, { version = version })
+    local want = "Could not extract a valid distribution: " .. version
+    assert(not ok and tostring(err):find(want, 1, true), version .. ": unexpected " .. tostring(err))
+    assert(#requests == 0, version .. ": unexpected lookup " .. tostring(requests[1]))
+end
+
 -- Searching lists every release, not only the newest one.
 requests = {}
 plugin:Available({ args = { "tem" } })
