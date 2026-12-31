@@ -57,13 +57,23 @@ end
 
 --- Lists the immediate children of dir as full paths, or {}.
 --- On Unix `ls` lists files too; callers keep the ones that look like JDKs.
-function detect.list_children(dir)
+function detect.list_children(dir, physical_dirs_only)
     if dir == "" then
         return {}
     end
     local cmd
     if RUNTIME and RUNTIME.osType == "windows" then
-        cmd = "dir /b /ad " .. shell_quote(dir) .. " 2>nul"
+        -- /a:d-l lists directories but not reparse points (mise uses junctions).
+        local attributes = physical_dirs_only and "/ad-l" or "/ad"
+        cmd = "dir /b " .. attributes .. " " .. shell_quote(dir) .. " 2>nul"
+    elseif physical_dirs_only then
+        -- mise creates moving links beside each build. Select by file type,
+        -- not by name: a real install can have a short version name too.
+        cmd = "cd "
+            .. shell_quote(dir)
+            .. [[ 2>/dev/null && for d in *; do
+            [ -d "$d" ] && [ ! -L "$d" ] && printf '%s\n' "$d"
+        done]]
     else
         cmd = "ls -1 " .. shell_quote(dir) .. " 2>/dev/null"
     end
@@ -398,14 +408,172 @@ local function jdk_home(dir)
     return nil
 end
 
+-- Compare spellings of the same path without changing the path we return.
+-- Keep '..' and the leading root (including UNC): resolving them would need
+-- filesystem information, especially where a parent is itself a link.
+local function path_key(path)
+    if RUNTIME and RUNTIME.osType == "windows" then
+        path = lower(path):gsub("\\", "/")
+    end
+    local prefix = path:sub(1, 2) == "//" and "//" or path:sub(1, 1) == "/" and "/" or ""
+    local parts = {}
+    for part in path:gmatch("[^/]+") do
+        if part ~= "." then
+            table.insert(parts, part)
+        end
+    end
+    return prefix .. table.concat(parts, "/")
+end
+
+-- Resolve a directory spelling through the platform shell. This is used
+-- only for mise's root comparisons, not to rewrite candidate JDK paths.
+local function directory_key(dir)
+    local cmd
+    if RUNTIME and RUNTIME.osType == "windows" then
+        cmd = "cd /d " .. shell_quote(dir) .. " 2>nul && cd"
+    else
+        cmd = "cd -P " .. shell_quote(dir) .. " 2>/dev/null && pwd -P"
+    end
+    local handle = io.popen(cmd, "r")
+    if not handle then
+        return nil
+    end
+    local result
+    for line in handle:lines() do
+        result = path_key(trim(line))
+    end
+    handle:close()
+    if result and (result:sub(1, 1) == "/" or result:match("^%a:/")) then
+        return result
+    end
+    return nil
+end
+
+-- mise's generated aliases point to another version slot in the same
+-- installs directory. Explicit links to external installations, created
+-- by mise link, are fixed version slots and must remain discoverable.
+local function mise_links(root)
+    local windows = RUNTIME and RUNTIME.osType == "windows"
+    local cmd
+    local names = {}
+    if windows then
+        -- dir gives the target of each junction and directory symlink.
+        -- Use the bare listing to identify the name even if its target
+        -- contains spaces or brackets.
+        for _, dir in ipairs(detect.list_children(root)) do
+            local name = dir:match("[/\\]([^/\\]+)$")
+            if name then
+                table.insert(names, name)
+            end
+        end
+        table.sort(names, function(a, b)
+            return #a > #b
+        end)
+        cmd = "dir /a:dl " .. shell_quote(root) .. " 2>nul"
+    else
+        cmd = "cd "
+            .. shell_quote(root)
+            .. [[ 2>/dev/null && for d in *; do
+            [ -d "$d" ] && [ -L "$d" ] || continue
+            target=$(readlink "./$d") || continue
+            printf '%s\t%s\n' "$d" "$target"
+        done]]
+    end
+    local links = {}
+    local handle = io.popen(cmd, "r")
+    if not handle then
+        return links
+    end
+    for line in handle:lines() do
+        if windows then
+            local entry = trim(line):match(">%s+(.+)%]$")
+            if entry then
+                for _, name in ipairs(names) do
+                    local prefix = name .. " ["
+                    if lower(entry:sub(1, #prefix)) == lower(prefix) then
+                        links[name] = entry:sub(#prefix + 1)
+                        break
+                    end
+                end
+            end
+        else
+            local name, target = line:match("^([^\t]+)\t(.+)$")
+            if name then
+                links[name] = target
+            end
+        end
+    end
+    handle:close()
+    return links
+end
+
+local function mise_children(root)
+    local paths = detect.list_children(root, true)
+    local aliases = {}
+    local key = path_key(root)
+    local absolute_root
+    for name, target in pairs(mise_links(root)) do
+        local target_key = path_key(target)
+        if target_key:sub(1, 1) ~= "/" and not target_key:match("^%a:/") then
+            target_key = path_key(detect.join(root, target))
+        end
+        local parent = target_key:match("^(.*)/[^/]+$")
+        if parent ~= key then
+            absolute_root = absolute_root or directory_key(root)
+            -- Resolve only the parent: the version slot itself may link outside mise.
+            -- A preceding symlink can change what a ".." component refers to.
+            if absolute_root and parent and (parent .. "/"):find("/../", 1, true) then
+                parent = directory_key(parent)
+            end
+        end
+        if parent == key or (absolute_root and parent == absolute_root) then
+            aliases[path_key(name)] = true
+        else
+            table.insert(paths, detect.join(root, name))
+        end
+    end
+    return paths, aliases
+end
+
+local function mise_home_name(path, root)
+    if not root then
+        return nil
+    end
+    local key = path_key(path)
+    if RUNTIME and RUNTIME.osType == "darwin" then
+        key = key:gsub("/Contents/Home$", "")
+    end
+    local parent, name = key:match("^(.*)/([^/]+)$")
+    if not parent then
+        return nil
+    end
+    if parent == path_key(root) then
+        return name
+    end
+    -- Do not fold '..' lexically: on Unix a preceding symlink may change
+    -- which parent it names. Ask the filesystem about the directories.
+    if parent:find("/../", 1, true) or parent:sub(-3) == "/.." then
+        local actual = directory_key(parent)
+        if actual and actual == directory_key(root) then
+            return name
+        end
+    end
+    return nil
+end
+
 --- Candidate roots whose immediate children may be JDK homes: {path, note}.
 --- Roots with deep=true hold JDKs two levels down (CI tool cache,
 --- Scoop apps), so they are scanned one level deeper.
 function detect.candidate_roots()
     local roots = {}
-    local function add(path, note, deep)
+    local function add(path, note, deep, mise)
         if type(path) == "string" and path ~= "" then
-            table.insert(roots, { path = path, note = note, deep = deep })
+            table.insert(roots, {
+                path = path,
+                note = note,
+                deep = deep,
+                mise = mise,
+            })
         end
     end
 
@@ -424,6 +592,23 @@ function detect.candidate_roots()
         return result
     end
 
+    local function add_mise(profile, local_appdata)
+        local base = os.getenv("MISE_DATA_DIR")
+        if not base or base == "" then
+            base = (local_appdata and local_appdata ~= "" and child(local_appdata, "mise"))
+                or child(profile, ".local", "share", "mise")
+        end
+        add(child(base, "installs", "java"), "installed by mise", nil, true)
+    end
+
+    local function add_java_home()
+        local path = os.getenv("JAVA_HOME")
+        if not path or path == "" then
+            return
+        end
+        add(path, "pointed to by JAVA_HOME")
+    end
+
     if RUNTIME and RUNTIME.osType == "windows" then
         local userprofile = os.getenv("USERPROFILE") or home
         local programfiles = os.getenv("ProgramFiles") or ("C:" .. s .. "Program Files")
@@ -433,11 +618,10 @@ function detect.candidate_roots()
         add(gradle_jdks, "provisioned by Gradle")
         add(child(userprofile, ".jdks"), "downloaded by IntelliJ IDEA")
         add(child(userprofile, ".sdkman", "candidates", "java"), "installed by SDKMAN")
-        -- mise manages JDKs on Windows the same way it does elsewhere;
         -- asdf has no native Windows port but its WSL homes are still
         -- worth a look, as are jabba's.
         add(child(userprofile, ".asdf", "installs", "java"), "installed by asdf")
-        add(child(userprofile, ".local", "share", "mise", "installs", "java"), "installed by mise")
+        add_mise(userprofile, os.getenv("LOCALAPPDATA"))
         add(child(userprofile, ".jabba", "jdk"), "installed by jabba")
         -- Scoop keeps one directory per app with the builds beneath it
         -- (`temurin-lts-jdk/current`), so it needs the deeper scan.
@@ -460,10 +644,9 @@ function detect.candidate_roots()
         if programfiles_x86 and programfiles_x86 ~= "" then
             add(child(programfiles_x86, "Java"), "system JDK")
         end
-        local java_home = os.getenv("JAVA_HOME")
-        if java_home and java_home ~= "" then
-            add(java_home, "pointed to by JAVA_HOME")
-        end
+        local runner = os.getenv("RUNNER_TOOL_CACHE")
+        add((runner and runner ~= "" and runner) or [[C:\hostedtoolcache\windows]], "CI runner tool cache", true)
+        add_java_home()
         return roots
     end
 
@@ -476,7 +659,7 @@ function detect.candidate_roots()
     -- nvm manages Node.js only, so there is nothing Java-related to find
     -- in it.
     add(child(home, ".asdf", "installs", "java"), "installed by asdf")
-    add(child(home, ".local", "share", "mise", "installs", "java"), "installed by mise")
+    add_mise(home)
     add(child(home, ".jabba", "jdk"), "installed by jabba")
 
     if RUNTIME and RUNTIME.osType == "darwin" then
@@ -501,15 +684,12 @@ function detect.candidate_roots()
         add("/opt/hostedtoolcache", "CI runner tool cache", true)
     end
 
-    local java_home = os.getenv("JAVA_HOME")
-    if java_home and java_home ~= "" then
-        add(java_home, "pointed to by JAVA_HOME")
-    end
+    add_java_home()
     return roots
 end
 
 --- Finds the JDKs under one candidate root.
-local function find_in_root(root, note, seen_paths, out)
+local function find_in_root(root, note, seen_paths, out, mise)
     -- The root itself may be a JDK home (JAVA_HOME, /opt/java).
     local home = jdk_home(root)
     if home then
@@ -524,7 +704,13 @@ local function find_in_root(root, note, seen_paths, out)
         end
         return
     end
-    for _, dir in ipairs(detect.list_children(root)) do
+    local children, aliases
+    if mise then
+        children, aliases = mise_children(root)
+    else
+        children = detect.list_children(root)
+    end
+    for _, dir in ipairs(children) do
         local candidate = jdk_home(dir)
         if candidate and not seen_paths[candidate] then
             seen_paths[candidate] = true
@@ -536,6 +722,7 @@ local function find_in_root(root, note, seen_paths, out)
             end
         end
     end
+    return aliases
 end
 
 --- Finds JDKs nested two levels down: the CI runner tool cache
@@ -582,12 +769,33 @@ end
 function detect.find_all()
     local out = {}
     local seen_paths = {}
+    local mise_versions = {}
+    local mise_root, mise_aliases
     for _, root in ipairs(detect.candidate_roots()) do
         if not is_vfox_managed(root.path) then
+            local first = #out + 1
+            local aliases
             if root.deep then
                 find_deep(root.path, root.note, seen_paths, out)
             else
-                find_in_root(root.path, root.note, seen_paths, out)
+                aliases = find_in_root(root.path, root.note, seen_paths, out, root.mise)
+            end
+            if root.mise then
+                mise_root, mise_aliases = root.path, aliases or {}
+                for i = first, #out do
+                    mise_versions[out[i].version] = true
+                end
+            elseif root.note == "pointed to by JAVA_HOME" and first <= #out then
+                local name = mise_home_name(root.path, mise_root)
+                if name then
+                    for i = #out, first, -1 do
+                        -- Keep the same version/path order among real installs.
+                        -- An activated moving alias cannot reintroduce itself.
+                        if mise_aliases[name] or mise_versions[out[i].version] then
+                            table.remove(out, i)
+                        end
+                    end
+                end
             end
         end
     end

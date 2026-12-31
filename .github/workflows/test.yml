@@ -77,3 +77,61 @@ jobs:
         run: go run github.com/yuin/gopher-lua/cmd/glua@v1.1.1 tests/post_install_layouts.lua
       - name: Test the opt-in IDEA links with vfox's Lua interpreter
         run: go run github.com/yuin/gopher-lua/cmd/glua@v1.1.1 tests/idea_links_layouts.lua
+
+  mise-detect:
+    name: Detect mise JDK (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux_x86_64
+            sha256: d8a103937b0f883d1ea629da7554e5761b2f55445bb4eccdfebb31f1c1cde159
+          - os: windows-latest
+            platform: windows_x86_64
+            sha256: 1066032b873911e01b43cb7c2b67b1941f146662267cb7d1442ce6dac34e9b77
+          - os: macos-15
+            platform: macos_aarch64
+            sha256: 69eb342c4cddddfd57c24f70e36da72eb42746e8419ba155e2499019198d35a9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: '2026.12.22'
+          install: false
+          cache: false
+      - name: Install vfox 1.1.1
+        shell: python
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          import hashlib, io, os, tarfile, urllib.request, zipfile
+          from pathlib import Path
+          stem = 'vfox_1.1.1_' + os.environ['PLATFORM']
+          windows = os.name == 'nt'
+          asset = stem + ('.zip' if windows else '.tar.gz')
+          url = 'https://github.com/version-fox/vfox/releases/download/v1.1.1/' + asset
+          data = urllib.request.urlopen(url, timeout=120).read()
+          if hashlib.sha256(data).hexdigest() != os.environ['SHA256']:
+              raise SystemExit('vfox archive checksum mismatch')
+          name = 'vfox.exe' if windows else 'vfox'
+          member = stem + '/' + name
+          directory = Path(os.environ['RUNNER_TEMP']) / 'vfox-bin'
+          directory.mkdir()
+          if windows:
+              with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                  (directory / name).write_bytes(archive.read(member))
+          else:
+              with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as archive:
+                  (directory / name).write_bytes(archive.extractfile(member).read())
+              (directory / name).chmod(0o755)
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as paths:
+              print(directory, file=paths)
+      - name: Test mise detection controls
+        run: python tests/detect_mise_test.py
+      - name: Link the real mise installation from this checkout
+        run: python tests/detect_mise.py

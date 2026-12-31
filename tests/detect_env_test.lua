@@ -136,4 +136,53 @@ assert(detect.version_for(
 ) == "21.0.8+9-ms", "unit check for the JAVA_HOME naming")
 cases = cases + 1
 
+-- Check the entire set for each source (not merely whether the expected
+-- path appears): an override replaces its default, rather than adding to it.
+local function roots(platform, env, note)
+    RUNTIME.osType = platform
+    os.getenv = function(key)
+        return env[key]
+    end
+    local paths = {}
+    for _, root in ipairs(detect.candidate_roots()) do
+        if root.note == note then
+            table.insert(paths, root.path)
+        end
+    end
+    return table.concat(paths, "|")
+end
+
+for _, platform in ipairs({ "linux", "darwin" }) do
+    local env = { HOME = "/home/test" }
+    for _, value in ipairs({ false, "", "/Custom Tools/mise" }) do
+        env.MISE_DATA_DIR = value or nil
+        local expected = ((value and value ~= "") and value or "/home/test/.local/share/mise") .. "/installs/java"
+        assert(roots(platform, env, "installed by mise") == expected, platform .. " mise root: " .. expected)
+        cases = cases + 1
+    end
+end
+
+local profile = [[C:\Users\Test User]]
+local app = [[D:\Local Apps]]
+local override = [[E:\Java Tools\mise]]
+for _, fixture in ipairs({
+    { nil, nil, profile .. [[\.local\share\mise]] },
+    { "", "", profile .. [[\.local\share\mise]] },
+    { nil, app, app .. [[\mise]] },
+    { "", app, app .. [[\mise]] },
+    { override, app, override },
+}) do
+    local env = { USERPROFILE = profile, MISE_DATA_DIR = fixture[1], LOCALAPPDATA = fixture[2] }
+    local expected = fixture[3] .. [[\installs\java]]
+    assert(roots("windows", env, "installed by mise") == expected, "Windows mise root: " .. expected)
+    cases = cases + 1
+end
+
+for _, value in ipairs({ false, "", [[D:\Runner Tools]] }) do
+    local env = { USERPROFILE = profile, RUNNER_TOOL_CACHE = value or nil }
+    local expected = ((value and value ~= "") and value or [[C:\hostedtoolcache\windows]])
+    assert(roots("windows", env, "CI runner tool cache") == expected, "Windows runner root: " .. expected)
+    cases = cases + 1
+end
+
 print("PASS: " .. cases .. " Detect environment cases")
