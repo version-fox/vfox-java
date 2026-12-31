@@ -24,9 +24,12 @@ local detect = require("detect_jdk")
 -- maps a normalized directory path to its immediate child names.
 local files = {}
 local dirs = {}
+local links = {}
+-- Physical directory names returned by pwd -P in the Unix filesystem fixtures.
+local physical_dirs = {}
 
 local function norm(path)
-    return (path or ""):gsub("\\", "/")
+    return ((path or ""):gsub("\\", "/"):gsub("/+", "/"):gsub("/%./", "/"))
 end
 
 io.open = function(path, mode)
@@ -54,16 +57,42 @@ end
 io.popen = function(cmd, mode)
     local dir = cmd:match("'([^']+)'") or cmd:match('"([^"]+)"')
     local children = (dir and dirs[norm(dir)]) or {}
+    if cmd:find("pwd -P", 1, true) then
+        children = { physical_dirs[norm(dir)] }
+    elseif cmd:find("readlink", 1, true) then
+        local entries = {}
+        for _, name in ipairs(children) do
+            local target = links[norm(dir .. "/" .. name)]
+            if target then
+                table.insert(entries, name .. "\t" .. target)
+            end
+        end
+        children = entries
+    elseif cmd:find('! -L "$d"', 1, true) then
+        local physical = {}
+        for _, name in ipairs(children) do
+            if not links[norm(dir .. "/" .. name)] then
+                table.insert(physical, name)
+            end
+        end
+        children = physical
+    end
     local index = 0
     return {
-        lines = function()
-            return function()
+        read = function(_, pattern)
+            if pattern == "*l" then
                 index = index + 1
                 return children[index]
             end
+            return nil
         end,
         close = function()
             return true
+        end,
+        lines = not cmd:find("pwd -P", 1, true) and not cmd:find("readlink", 1, true) and function(self)
+            return function()
+                return self:read("*l")
+            end
         end,
     }
 end
@@ -100,6 +129,8 @@ end
 local function reset()
     files = {}
     dirs = {}
+    links = {}
+    physical_dirs = {}
 end
 
 local cases = 0
@@ -405,5 +436,82 @@ assert(found[1].version == "21.0.8+9-tem", "toolcache version: " .. found[1].ver
 assert(found[1].path == cached_home, "toolcache path")
 assert(found[1].note == "CI runner tool cache", "toolcache note: " .. tostring(found[1].note))
 cases = cases + 1
+
+-- The same spelling variants on Unix and macOS must not bring an alias
+-- back through JAVA_HOME after listing physical mise installations.
+for _, platform in ipairs({ "linux", "darwin" }) do
+    reset()
+    RUNTIME.osType = platform
+    local root = "/home/test/.local/share/mise/installs/java"
+    local version = "temurin-21.0.12.1+1.0.LTS"
+    local real = root .. "/" .. version
+    local bundle = platform == "darwin" and "/Contents/Home" or ""
+    local getenv = os.getenv
+    local function check_home(home, expected, version_name, note)
+        os.getenv = function(key)
+            if key == "JAVA_HOME" then
+                return home and home .. bundle or nil
+            end
+            return getenv(key)
+        end
+        local result = plugin:Detect({})
+        os.getenv = getenv
+        assert(#result == 1, platform .. " expected exactly one JDK")
+        assert(result[1].path == expected .. bundle, platform .. " selected " .. result[1].path)
+        assert(result[1].version == version_name, platform .. " unexpected version " .. result[1].version)
+        assert(result[1].note == note, platform .. " unexpected source " .. tostring(result[1].note))
+        cases = cases + 1
+    end
+
+    local fields = { IMPLEMENTOR = "Eclipse Adoptium", SEMANTIC_VERSION = "21.0.12.1+1" }
+    local global = root .. "/global"
+    local via_parent = root .. "/../java"
+    physical_dirs[root] = root
+    physical_dirs[via_parent] = root
+    add_jdk(real .. bundle, fields)
+    add_jdk(global .. bundle, fields)
+    add_jdk(via_parent .. "/global" .. bundle, fields)
+    dirs[norm(root)] = { "global", version }
+    for _, target in ipairs({ "./" .. version, "../java/" .. version }) do
+        links[global] = target
+        for _, home in ipairs({ false, global, root .. "/./global", root .. "//global", via_parent .. "/global" }) do
+            check_home(home, real, "21.0.12.1+1-tem", "installed by mise")
+        end
+    end
+
+    -- A linked version may point outside mise. Only sibling links move.
+    reset()
+    local fixed = "temurin-29.1.2+724.0.LTS"
+    local slot = root .. "/" .. fixed
+    local external_fields = { IMPLEMENTOR = "Eclipse Adoptium", SEMANTIC_VERSION = "29.1.2+724" }
+    physical_dirs[root] = root
+    physical_dirs[via_parent] = root
+    -- bridge is a symlink to /external/location: bridge/.. names /external,
+    -- not the install root that lexical cancellation would produce.
+    physical_dirs[root .. "/bridge/.."] = "/external"
+    add_jdk(slot .. bundle, external_fields)
+    for _, alias in ipairs({ "global", "temurin-29", "temurin-latest" }) do
+        add_jdk(root .. "/" .. alias .. bundle, external_fields)
+        links[root .. "/" .. alias] = alias == "global" and "../java/" .. fixed or "./" .. fixed
+    end
+    dirs[norm(root)] = { fixed, "global", "temurin-29", "temurin-latest" }
+    for _, target in ipairs({ "/external JDK [fixed]", "bridge/../fixed JDK" }) do
+        links[slot] = target
+        for _, home in ipairs({ false, global, root .. "/temurin-29", root .. "/temurin-latest" }) do
+            check_home(home, slot, "29.1.2+724-tem", "installed by mise")
+        end
+    end
+
+    -- If the target parent and the root both fail to resolve, do not infer that they match.
+    physical_dirs[root] = nil
+    physical_dirs[root .. "/bridge/.."] = nil
+    links[global] = "./" .. fixed
+    check_home(false, slot, "29.1.2+724-tem", "installed by mise")
+
+    -- A same-version installation outside mise still wins by path order.
+    local host = "/alternate/jdk"
+    add_jdk(host .. bundle, external_fields)
+    check_home(host, host, "29.1.2+724-tem", "pointed to by JAVA_HOME")
+end
 
 print("PASS: " .. cases .. " Detect version and layout cases")

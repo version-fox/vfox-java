@@ -17,10 +17,11 @@ vfox 会列出插件找到的 JDK，选中哪个就链接哪个；`vfox link --d
 - Gradle 的目录（`$GRADLE_USER_HOME/jdks`，默认是 `~/.gradle/jdks`）
 - IntelliJ IDEA 的目录（`~/.jdks`，macOS 上是 `~/Library/Java/JavaVirtualMachines`）
 - 系统目录（`/usr/lib/jvm`，macOS 上是 `/Library/Java/JavaVirtualMachines`，Windows 上是 `C:\Program Files\*`，winget、Chocolatey 和厂商安装包最终也都装在这里）
-- 版本管理器 SDKMAN、asdf、mise 和 jabba 的目录
+- 版本管理器 SDKMAN、asdf 和 jabba 的目录
+- 未发布：mise：在非空的 `MISE_DATA_DIR` 下查找 `installs/java`；未设置或为空时，Windows 使用 `%LOCALAPPDATA%\mise`，如果该变量也不可用，或运行在 Linux 和 macOS 上，则使用 `~/.local/share/mise`。安装版本与可变别名共存时，检测使用实际版本目录，不使用 `global`、`temurin-21` 等会随升级改变的别名。使用 `mise link` 注册的固定外部安装也能被检测。
 - Homebrew 的 keg（`/opt/homebrew/opt`、`/usr/local/opt`，还有 Linuxbrew）
 - Scoop 的应用目录（`~/scoop/apps`）
-- CI runner 的工具缓存
+- CI runner 的工具缓存（Windows 支持为未发布）：Linux 使用 `/opt/hostedtoolcache`；Windows 优先使用非空的 `RUNNER_TOOL_CACHE`，否则使用 `C:\hostedtoolcache\windows`
 - `JAVA_HOME` 指向的目录
 
 nvm 只管 Node.js，里面没有 Java 可找。
