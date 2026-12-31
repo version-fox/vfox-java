@@ -60,14 +60,20 @@ io.popen = function(cmd, mode)
     local children = (dir and dirs[norm(dir)]) or {}
     local index = 0
     return {
-        lines = function()
-            return function()
+        read = function(_, pattern)
+            if pattern == "*l" then
                 index = index + 1
                 return children[index]
             end
+            return nil
         end,
         close = function()
             return true
+        end,
+        lines = function(self)
+            return function()
+                return self:read("*l")
+            end
         end,
     }
 end
@@ -162,6 +168,41 @@ for _, platform in ipairs({ "linux", "darwin" }) do
     end
 end
 
+-- Only a leading home-directory component is expanded; other tildes are literal.
+for _, platform in ipairs({ "linux", "darwin" }) do
+    local env = { HOME = "/home/test" }
+    for _, fixture in ipairs({
+        { "~/Java Tools", "/home/test/Java Tools" },
+        { [[~\Java Tools]], [[~\Java Tools]] },
+        { "~other/Java Tools", "~other/Java Tools" },
+        { "/srv/~/Java Tools", "/srv/~/Java Tools" },
+    }) do
+        env.MISE_DATA_DIR = fixture[1]
+        assert(
+            roots(platform, env, "installed by mise") == fixture[2] .. "/installs/java",
+            platform .. ": " .. fixture[1]
+        )
+        cases = cases + 1
+    end
+end
+
+-- An absolute MISE_TILDE_HOME changes only paths explicitly beginning in "~/".
+for _, fixture in ipairs({
+    { "linux", "/Home", "/Other Home", "~/Java Tools", "/Other Home/Java Tools/installs/java" },
+    { "linux", "/Home", "/missing/../Other Home/.", "~/Java Tools", "/Other Home/Java Tools/installs/java" },
+    { "linux", "/Home", "relative", "~/Java Tools", "/Home/Java Tools/installs/java" },
+    { "linux", "/Home", "/Other Home", nil, "/Home/.local/share/mise/installs/java" },
+    { "windows", [[C:\Home]], [[D:\Other Home]], [[~\Java Tools]], [[D:\Other Home\Java Tools\installs\java]] },
+    { "windows", [[C:\Home]], [[D:relative]], [[~\Tools]], [[C:\Home\Tools\installs\java]] },
+    { "windows", [[C:\Home]], [[\rooted]], [[~\Tools]], [[C:\Home\Tools\installs\java]] },
+    { "windows", [[C:\Home]], [[\\server\share\outside\..]], "~/Tools", [[\\server\share\Tools\installs\java]] },
+}) do
+    local platform, home, tilde_home, data_dir, expected = fixture[1], fixture[2], fixture[3], fixture[4], fixture[5]
+    local env = { HOME = home, USERPROFILE = home, MISE_TILDE_HOME = tilde_home, MISE_DATA_DIR = data_dir }
+    assert(roots(platform, env, "installed by mise") == expected, platform .. " tilde home: " .. tilde_home)
+    cases = cases + 1
+end
+
 local profile = [[C:\Users\Test User]]
 local app = [[D:\Local Apps]]
 local override = [[E:\Java Tools\mise]]
@@ -171,6 +212,9 @@ for _, fixture in ipairs({
     { nil, app, app .. [[\mise]] },
     { "", app, app .. [[\mise]] },
     { override, app, override },
+    { "~/Java Tools", app, profile .. [[\Java Tools]] },
+    { [[~\Java Tools]], app, profile .. [[\Java Tools]] },
+    { [[~other\Java Tools]], app, [[~other\Java Tools]] },
 }) do
     local env = { USERPROFILE = profile, MISE_DATA_DIR = fixture[1], LOCALAPPDATA = fixture[2] }
     local expected = fixture[3] .. [[\installs\java]]

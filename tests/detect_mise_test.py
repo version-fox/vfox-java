@@ -64,7 +64,7 @@ class IntegrationControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(detect_mise.subprocess, "check_output", return_value=b""), \
              patch.object(detect_mise.subprocess, "run", side_effect=run):
-            detect_mise.exercise(Path(tmp))
+            detect_mise.exercise(Path(tmp).resolve())
         self.assertEqual(installs, [f"java@temurin-{fallback}.0.LTS"])
 
     def test_windows_environment_excludes_same_version_runner_and_vendor_roots(self):

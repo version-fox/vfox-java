@@ -80,14 +80,20 @@ io.popen = function(cmd, mode)
     end
     local index = 0
     return {
-        lines = function()
-            return function()
+        read = function(_, pattern)
+            if pattern == "*l" then
                 index = index + 1
                 return children[index]
             end
+            return nil
         end,
         close = function()
             return true
+        end,
+        lines = not cmd:find("/a:dl", 1, true) and not cmd:find("cd /d ", 1, true) and function(self)
+            return function()
+                return self:read("*l")
+            end
         end,
     }
 end

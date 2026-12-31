@@ -439,7 +439,11 @@ local function directory_key(dir)
         return nil
     end
     local result
-    for line in handle:lines() do
+    while true do
+        local line = handle:read("*l")
+        if line == nil then
+            break
+        end
         result = path_key(trim(line))
     end
     handle:close()
@@ -484,7 +488,11 @@ local function mise_links(root)
     if not handle then
         return links
     end
-    for line in handle:lines() do
+    while true do
+        local line = handle:read("*l")
+        if line == nil then
+            break
+        end
         if windows then
             local entry = trim(line):match(">%s+(.+)%]$")
             if entry then
@@ -592,11 +600,45 @@ function detect.candidate_roots()
         return result
     end
 
+    -- mise uses an absolute MISE_TILDE_HOME for "~/" only. Clean that
+    -- override lexically (not via symlinks); default discovery stays under profile.
+    local function mise_tilde_home(profile)
+        local path = os.getenv("MISE_TILDE_HOME") or ""
+        local root, rest
+        if s == "\\" then
+            path = path:gsub("\\", "/")
+            root, rest = path:match("^(%a:/)(.*)$")
+            if not root then
+                root, rest = path:match("^(//[^/]+/[^/]+)/*(.*)$")
+            end
+        else
+            root, rest = path:match("^(/)(.*)$")
+        end
+        if not root then
+            return profile
+        end
+        local parts = {}
+        for part in rest:gmatch("[^/]+") do
+            if part == ".." then
+                parts[#parts] = nil
+            elseif part ~= "." then
+                table.insert(parts, part)
+            end
+        end
+        root = root:gsub("/", s)
+        return #parts > 0 and detect.join(root, table.concat(parts, s)) or root
+    end
+
     local function add_mise(profile, local_appdata)
         local base = os.getenv("MISE_DATA_DIR")
         if not base or base == "" then
             base = (local_appdata and local_appdata ~= "" and child(local_appdata, "mise"))
                 or child(profile, ".local", "share", "mise")
+        elseif base:sub(1, 2) == "~/" or (s == "\\" and base:sub(1, 2) == "~\\") then
+            local tilde_home = mise_tilde_home(profile)
+            if tilde_home ~= "" then
+                base = child(tilde_home, base:sub(3))
+            end
         end
         add(child(base, "installs", "java"), "installed by mise", nil, true)
     end
