@@ -93,6 +93,8 @@ vfox install java@28.ea.15-open    # 28-ea+15
 
 安装后的版本名沿用 Foojay 的写法 `28-ea+19`，`vfox use java@28-ea+19` 按原样识别。`vfox search` 只列 GA 版本。Foojay 列有 EA 构建的发行版包括 OpenJDK、Temurin、Zulu、SapMachine、GraalVM 和 GraalVM 社区版等。厂商会把旧的 EA 构建从服务器上撤掉，而 Foojay 仍保留记录，所以较旧的构建可能下载失败。
 
+在未发布的版本中，`vfox install` 也能识别安装后的版本名，无论是否带发行版后缀。例如，`28-ea+15` 和 `28.ea.15` 会选中同一个 OpenJDK 构建。项目在 `.vfox.toml` 中指定安装后的版本名时，`vfox install --all` 也能安装该构建。
+
 ## 搜索
 
 ```bash
