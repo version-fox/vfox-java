@@ -30,6 +30,8 @@ nvm 只管 Node.js，里面没有 Java 可找。
 
 找到的 JDK 按 `vfox install` 的规则命名：取它的 `release` 文件里的运行时版本，再加 `-<简称>`，有 JavaFX 的再加 `-fx`，OpenJDK 不加后缀。比如 Gradle 下载的 Temurin 17 会报成 `17.0.21+9-tem`。已经安装过或链接过的版本会被跳过。
 
+未发布：对新建的链接，如果 JDK 的 `release` 文件里的运行时版本或实现方发生变化，`vfox doctor` 会报告 `sdk.drift`。没有 `release` 文件的链接目录不记录 JDK 事实。提示不会改动链接；运行 `vfox link --force java@<name> <dir>` 可以记录当前的 JDK。
+
 ## 安装时自动建链接（可选）
 
 `vfox link --detect` 是把 JDK 接进 vfox。反方向——让 Gradle 和 IntelliJ IDEA 找到 vfox 装好的每一个 JDK——要在安装时打开：先设置 `VFOX_JAVA_JDKS_LINKS=1`（`true`、`yes`、`on` 也一样），再安装：
