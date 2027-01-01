@@ -98,6 +98,10 @@ Run it again after installing a JDK, and delete the links of JDKs you uninstalle
 
 The other direction — a JDK that is already on the machine but was not installed by vfox — is `vfox link --detect java`, which adopts it instead of downloading another copy. And with `VFOX_JAVA_JDKS_LINKS=1` set, each install leaves a link in IDEA's folder in the first place, so there is nothing to add by hand. See [link.md](link.md).
 
+## Another Java shadows the one vfox selected
+
+After `vfox use`, vfox warns when `java` runs from another directory earlier in `PATH`, and `vfox doctor` reports `path.shadowed`. SDKMAN!, mise and asdf are common sources of a second Java. SDKMAN! asks for its init line after `vfox activate`, so its candidate directory can win. Take that directory out of `PATH` or move vfox's activation line after it. To remove the other Java instead, run `sdk uninstall java <version>`, `mise uninstall java@<version>` or `asdf uninstall java <version>`. mise also puts its shims or installs directories on `PATH`.
+
 ## Reporting a problem
 
 Open an issue at [version-fox/vfox-java](https://github.com/version-fox/vfox-java/issues) with the output of `vfox --version` and `vfox info java`, the operating system and CPU, the command, and everything it printed. `vfox --debug <command>` prints more. Data that Foojay gets wrong belongs with [Foojay](https://github.com/foojayio/discoapi).

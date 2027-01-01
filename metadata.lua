@@ -43,3 +43,37 @@ PLUGIN.legacyFilenames = {
 PLUGIN.notes = {
     "Short names and usage: https://github.com/version-fox/vfox-java/blob/main/README.md",
 }
+--- Hints for `vfox doctor` and `vfox use` when another Java shadows vfox's.
+--- Each path matches one entry; the URL points to the troubleshooting section.
+PLUGIN.shadowHints = {
+    {
+        match = "sdkman",
+        message = "SDKMAN! installed its own Java. Run `sdk uninstall java <version>` or activate vfox after the SDKMAN! init lines so vfox's Java runs.",
+        url = "https://github.com/version-fox/vfox-java/blob/main/docs/troubleshooting.md#another-java-shadows-the-one-vfox-selected",
+    },
+    {
+        match = "/mise/shims",
+        message = "mise installed its own Java. Run `mise uninstall java@<version>`, or take its shims and installs directories out of PATH so vfox's Java runs.",
+        url = "https://github.com/version-fox/vfox-java/blob/main/docs/troubleshooting.md#another-java-shadows-the-one-vfox-selected",
+    },
+    {
+        match = "/mise/installs",
+        message = "mise installed its own Java. Run `mise uninstall java@<version>`, or take its shims and installs directories out of PATH so vfox's Java runs.",
+        url = "https://github.com/version-fox/vfox-java/blob/main/docs/troubleshooting.md#another-java-shadows-the-one-vfox-selected",
+    },
+    {
+        match = "\\mise\\shims",
+        message = "mise installed its own Java. Run `mise uninstall java@<version>`, or take its shims and installs directories out of PATH so vfox's Java runs.",
+        url = "https://github.com/version-fox/vfox-java/blob/main/docs/troubleshooting.md#another-java-shadows-the-one-vfox-selected",
+    },
+    {
+        match = "\\mise\\installs",
+        message = "mise installed its own Java. Run `mise uninstall java@<version>`, or take its shims and installs directories out of PATH so vfox's Java runs.",
+        url = "https://github.com/version-fox/vfox-java/blob/main/docs/troubleshooting.md#another-java-shadows-the-one-vfox-selected",
+    },
+    {
+        match = "asdf",
+        message = "asdf installed its own Java (a shim in the shims directory). Run `asdf uninstall java <version>` or take the shims directory out of PATH so vfox's Java runs.",
+        url = "https://github.com/version-fox/vfox-java/blob/main/docs/troubleshooting.md#another-java-shadows-the-one-vfox-selected",
+    },
+}
