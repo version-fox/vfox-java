@@ -15,7 +15,7 @@
 local test = require("vfox.test")
 local plugin = test.load()
 
-local function parse(content, installed)
+local function parse(content, installed, ctx)
     local path = os.tmpname()
     local file = assert(io.open(path, "wb"))
     assert(file:write(content))
@@ -26,6 +26,17 @@ local function parse(content, installed)
         return a > b
     end)
     local ok, result = pcall(function()
+        -- Use the hook itself for runtimes whose context differs from the
+        -- one vfox plugin test constructs (it always passes a strategy).
+        if ctx then
+            ctx.filepath = path
+            ctx.filename = ".sdkmanrc"
+            ctx.getInstalledVersions = function()
+                assert(not ctx.args, "mise should not fetch the available JDKs to parse .sdkmanrc")
+                return installed
+            end
+            return PLUGIN:ParseLegacyFile(ctx)
+        end
         -- The hook gets getInstalledVersions as vfox binds it, a Go
         -- func() []string that rejects any argument, including the ctx a
         -- ctx:getInstalledVersions() call adds.
@@ -244,3 +255,31 @@ for _, case in ipairs(cases) do
     assert(version == case[3], string.format("%q: expected %s, got %s", case[1], tostring(case[3]), tostring(version)))
 end
 print("PASS: " .. #cases .. " ParseLegacyFile regression cases")
+
+-- mise supplies args but no strategy. Its callback lists available OpenJDK
+-- releases even when Temurin is installed. Leave resolution to mise.
+local mise_cases = {
+    { "java = 21-tem # LTS\n", "21-tem" },
+    { "java=21.0.5-jbr\n", "21.0.5-jb" },
+    { "java=21.0.12.fx-zulu\n", "21.0.12-zulu-fx" },
+    { "java=28.0.0+ea.19-open\n", "28.ea.19-open" },
+    { "java=21\n", "21" },
+    { "java=17.0.8+7-tem\n", "17.0.8+7-tem" },
+    { "java=21-tem\njava=17-tem\njava=\n", "17-tem" },
+    { "java=11.0.9.open-adpt\n", nil },
+    { "java=21-unknown\n", nil },
+    { "java=tem\n", nil },
+    { "java=invalid\n", nil },
+    { "java=21/other\n", nil },
+    { "maven=3.9.9\n", nil },
+}
+for _, case in ipairs(mise_cases) do
+    local version = parse(case[1], { "21.0.8+9", "25.0.2+10" }, { args = {} })
+    assert(version == case[2], string.format("%q: expected %s, got %s", case[1], tostring(case[2]), tostring(version)))
+end
+
+-- vfox 0.4 passes neither strategy nor args. It still has a real inventory.
+assert(parse("java=21-tem\n", { "21.0.8+9-tem" }, {}) == "21.0.8+9-tem")
+assert(parse("java=21-tem\n", {}, {}) == nil)
+assert(parse("java=21-tem\n", {}) == nil)
+print("PASS: " .. #mise_cases .. " mise .sdkmanrc cases and vfox inventory checks")

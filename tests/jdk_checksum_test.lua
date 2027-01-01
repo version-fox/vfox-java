@@ -14,7 +14,7 @@
 
 local test = require("vfox.test")
 test.load()
-local checksum = require("checksum")
+local checksum = require("jdk_checksum")
 
 local cases = 0
 

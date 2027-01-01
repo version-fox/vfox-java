@@ -32,6 +32,20 @@ vfox 挂载到 Shell 之后，进入目录时会读取这个文件，并选中�
 - JDK 必须已经安装。没有任何已安装的版本匹配时，这个文件会被忽略，也不会有任何提示。`vfox list java` 可以看到已有哪些。
 - `vfox config legacyVersionFile.enable false` 会关闭所有兼容版本文件。`legacyVersionFile.strategy` 对这个插件没有作用：以文件里写的版本为准。
 
+## 在 mise 中使用（未发布）
+
+要在 mise 中使用本插件，先把本地仓库链接为 Java 插件，再启用 Java 的版本文件读取功能。假设项目的 `.sdkmanrc` 中写的是 `java=21-tem`：
+
+```bash
+mise plugins link java /path/to/vfox-java
+mise install java@21-tem
+export MISE_IDIOMATIC_VERSION_FILE_ENABLE_TOOLS=java
+mise ls --current java
+mise exec -- java -version
+```
+
+以上用法适用于 `vfox:java` 后端（用 `mise tool java --backend` 查看）。插件会把文件指定的版本名交给 mise 解析，并把 SDKMAN 的写法换成插件的写法，例如把 `21.0.5-jbr` 换成 `21.0.5-jb`。请用同一版本名在 mise 里安装 JDK。下文查找最新已安装构建的规则适用于 vfox。
+
 ## 标识符会选中什么
 
 插件把标识符与已安装的 JDK 按下面的顺序匹配：

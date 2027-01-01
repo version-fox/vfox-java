@@ -6,6 +6,8 @@
 
 ## 未发布
 
+- 把本插件链接为 `vfox:java` 后，mise 现在可以安装 JDK 并读取 [`.sdkmanrc`](sdkmanrc.md) 了。0.6.6 版在安装时会在 `checksum.lookup` 处报错，`java=21-tem` 也选不中 JDK。
+
 - [JDK 检测](link.md) 现在能从 mise 自定义数据目录和 Windows 默认目录找到 JDK，链接实际版本而非会变动的别名，也能找到 Windows runner 工具缓存中的 JDK。
 
 - [`vfox link --detect java`](link.md) 会跳过没有编译器的 JRE。0.6.6 版可能把 JRE 链接为同一版本的 JDK，导致之后安装 JDK 时提示已安装。

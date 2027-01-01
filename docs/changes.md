@@ -6,6 +6,8 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
+- With this plugin linked as `vfox:java`, mise can now install JDKs and read [`.sdkmanrc`](sdkmanrc.md). In 0.6.6 installation failed at `checksum.lookup` and `java=21-tem` selected nothing.
+
 - [JDK detection](link.md) finds mise installations in its configured data directory or Windows default, links the real build instead of a moving alias, and finds JDKs in the Windows runner tool cache.
 
 - [`vfox link --detect java`](link.md) skips JREs without a compiler. In 0.6.6 a linked JRE could make `vfox install` report that the JDK of the same build was already installed.

@@ -130,13 +130,18 @@ function PLUGIN:ParseLegacyFile(ctx)
         return {}
     end
 
-    --- Get the list of versions of the current plugin installed
-    --- (a plain call: vfox 1.x rejects the extra ctx argument of ctx:...).
-    --- vfox sorts it as strings, descending (21.0.8+9-tem, 21.0.12+8-tem,
-    --- 21.0.1+12-tem), so the first match is not the one to take.
+    -- mise passes args and no strategy. Its getInstalledVersions calls
+    -- Available (a network lookup of OpenJDK releases), so let mise resolve
+    -- the request itself. Older vfox also omits strategy, but has no args.
+    local mise = ctx.strategy == nil and ctx.args ~= nil
     local installed = {}
-    for _, v in ipairs(ctx.getInstalledVersions()) do
-        installed[v] = true
+    if not mise then
+        -- vfox 1.x rejects the extra ctx argument of ctx:getInstalledVersions().
+        -- vfox sorts strings descending (21.0.8+9-tem before 21.0.12+8-tem),
+        -- so the first match need not be the newest.
+        for _, v in ipairs(ctx.getInstalledVersions()) do
+            installed[v] = true
+        end
     end
 
     --- An installed version written as vfox lists it selects itself, as in
@@ -147,7 +152,10 @@ function PLUGIN:ParseLegacyFile(ctx)
     end
 
     local spelling = plugin_spelling(javaVersion)
-    local distributionVersion = spelling and distribution_version_parser.parse_version(spelling)
+    if not spelling then
+        return {}
+    end
+    local distributionVersion = distribution_version_parser.parse_version(spelling)
     if not distributionVersion then
         return {}
     end
@@ -158,6 +166,15 @@ function PLUGIN:ParseLegacyFile(ctx)
     end
     local vendor = distributionVersion.distribution.short_name
     if not vendor then
+        return {}
+    end
+
+    if mise then
+        -- mise keys its install directories by the requested version, e.g.
+        -- 21-tem. Keep that spelling, including any build and distribution.
+        if fullVersion:match("^%d") and spelling:match("^[%w.+%-]+$") then
+            return { version = spelling }
+        end
         return {}
     end
 

@@ -15,7 +15,7 @@
 local http = require("http")
 local json = require("json")
 
-local checksum = require("checksum")
+local checksum = require("jdk_checksum")
 local foojay = require("foojay")
 local github_mirror = require("github_mirror")
 local loongnix = require("loongnix")
