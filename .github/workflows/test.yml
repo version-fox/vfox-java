@@ -79,7 +79,7 @@ jobs:
         run: go run github.com/yuin/gopher-lua/cmd/glua@v1.1.1 tests/idea_links_layouts.lua
 
   mise-detect:
-    name: Detect mise JDK (${{ matrix.os }})
+    name: Install and detect mise JDKs (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -131,6 +131,8 @@ jobs:
               (directory / name).chmod(0o755)
           with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as paths:
               print(directory, file=paths)
+      - name: Install and select JDKs with the checked-out plugin under mise
+        run: python tests/install_mise.py
       - name: Test mise detection controls
         run: python tests/detect_mise_test.py
       - name: Link the real mise installation from this checkout

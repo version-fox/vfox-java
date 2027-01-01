@@ -32,6 +32,20 @@ vfox's shell hook reads the file when you enter the directory and selects the JD
 - The JDK has to be installed already. When nothing installed matches, the file is ignored and no message is printed. `vfox list java` shows what there is.
 - `vfox config legacyVersionFile.enable false` turns all legacy files off. `legacyVersionFile.strategy` has no effect on this plugin: the version in the file is what counts.
 
+## Using it with mise (Unreleased)
+
+To use this plugin through mise, link a checkout as the Java plugin and enable Java's idiomatic version files. For a project with `java=21-tem` in `.sdkmanrc`:
+
+```bash
+mise plugins link java /path/to/vfox-java
+mise install java@21-tem
+export MISE_IDIOMATIC_VERSION_FILE_ENABLE_TOOLS=java
+mise ls --current java
+mise exec -- java -version
+```
+
+This applies to the `vfox:java` backend (`mise tool java --backend`). The plugin passes the requested name to mise, translating SDKMAN spellings such as `21.0.5-jbr` to `21.0.5-jb`. Install the same name with mise. The rules below for finding the newest installed build apply to vfox.
+
 ## What an identifier selects
 
 The plugin matches the identifier against the JDKs that are installed, in this order:

@@ -6,6 +6,15 @@
 
 下面的章节说明怎样运行这套测试，页末的[套件验证什么](#套件验证什么)列出它检查的全部内容。
 
+## mise
+
+**Test Plugin** 工作流还会在 Ubuntu、Windows 和 macOS 上用 mise 2026.12.22 做两项检查。两项检查各用一个临时主目录。
+
+- `python tests/install_mise.py` 把当前仓库链接为 `vfox:java` 插件，安装 Temurin 21 和 8（Temurin 8 没有 macOS arm64 构建，所以在 macOS 上改用 17），分别检查 `JAVA_HOME` 并运行 `java` 和 `javac`，再检查 `.sdkmanrc` 中的 `java=21-tem` 能否选中刚安装的 21。
+- `python tests/detect_mise.py` 用 mise 内置的 Java 后端安装 Temurin 21，检查 `vfox link --detect` 链接的路径，再用 vfox 1.1.1 运行链接到的编译器。
+
+在仓库根目录运行以上命令前，需把 Python 3、git、mise 和 vfox 加入 `PATH`。两个脚本都会下载 JDK。
+
 ## 开发容器
 
 `.devcontainer/` 提供一个 Linux 开发环境，在四种宿主平台上都能用：

@@ -14,6 +14,22 @@ containers cannot host Windows container images (see below).
 The sections below say how to run the suite. The list of every check is at
 the end, under [What the suite verifies](#what-the-suite-verifies).
 
+## mise
+
+The **Test Plugin** workflow also runs two checks with mise 2026.12.22
+on Ubuntu, Windows and macOS. Each uses a separate temporary home.
+
+- `python tests/install_mise.py` links the checkout as `vfox:java`, installs
+  Temurin 21 and 8 (17 on macOS, where Temurin 8 has no arm64 build),
+  checks `JAVA_HOME` and runs both `java` and `javac` for each. It then checks
+  that `java=21-tem` in `.sdkmanrc` selects the first installation.
+- `python tests/detect_mise.py` installs Temurin 21 with mise's built-in
+  Java backend. It checks the path that `vfox link --detect` links and
+  runs the linked compiler with vfox 1.1.1.
+
+Run these commands from the checkout with Python 3, git, mise and vfox on
+`PATH`. Both scripts download JDKs.
+
 ## Dev container
 
 `.devcontainer/` opens a Linux development environment that works on all four
