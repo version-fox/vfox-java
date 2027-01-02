@@ -321,6 +321,14 @@ for _, other in ipairs({
     files[MS_URI] = MS_DIGEST .. "  " .. other
     misses(microsoft(MS_REBUILT), MS_URI .. " has no digest for " .. MS_REBUILT, { MS_URI })
 end
+-- Only Microsoft's names are shortened.
+local OTHER = "example-jdk-25.0.5.1-1-linux-x64.tar.gz"
+files[MS_URI] = MS_DIGEST .. "  example-jdk-25.0.5.1-linux-x64.tar.gz"
+misses(
+    record({ filename = OTHER, checksum_uri = MS_URI, direct_download_uri = "https://aka.ms/download-jdk/" .. OTHER }),
+    MS_URI .. " has no digest for " .. OTHER,
+    { MS_URI }
+)
 files[URI] = GRAALCE_DIGEST .. "\n"
 
 -- Without Foojay knowing a checksum there is nothing to say: no algorithm, or
