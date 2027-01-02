@@ -11,6 +11,7 @@
 - [`vfox link --detect java`](link.md) 会跳过没有编译器的 JRE。0.6.6 版可能把 JRE 链接为同一版本的 JDK，导致之后安装 JDK 时提示已安装。
 - [`.sdkmanrc`](sdkmanrc.md) 中的 `java = 21.0.8-tem # LTS` 等配置现在能选中项目指定的 JDK。0.6.6 版遇到空白字符或注释时可能仍使用全局 JDK。如果多行指定了 `java`，则以最后一个非空值为准。
 - Microsoft 重新构建的压缩包（如 `java@25.0.5.1+1-ms`）现在会用 Microsoft 发布的 SHA-256 校验。校验和文件里的文件名不带构建号，所以 0.6.6 版安装时会提示 `Cannot verify the download`，并跳过校验。
+- 在 macOS 上，`java@11.0.21-ms`、`java@17.0.9-ms` 和 `java@21.0.1-ms` 现在也会校验。Foojay 给出的文件名里写的是 `macOS`，Microsoft 的校验和文件里写的是 `macos`，所以 0.6.6 版安装时会提示 `Cannot verify the download`，并跳过校验（[#161](https://github.com/version-fox/vfox-java/issues/161)）。
 
 ## 0.6.6（2026-11-10）
 

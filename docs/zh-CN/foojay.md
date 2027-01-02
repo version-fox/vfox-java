@@ -174,7 +174,7 @@ Temurin 的记录里直接带着摘要（Linux x64 上的 21.0.8 是 `f2dc5418..
 - `sha256sum` 的 `<摘要>  <文件名>`，二进制文件的文件名前有个 `*`（Microsoft、JetBrains、Semeru、SAP Machine），
 - BSD 的 `MD5 (<文件名>) = <摘要>`（腾讯 Kona）。
 
-文件里列了好几个包时，取正在安装的那个包的那一行。只列了别的包的文件不给出摘要：Microsoft 为 macOS 上 11.0.14 的 EA 构建发布的文件，里面写的是 GA 构建，那个摘要会让本来没问题的安装失败。唯一的例外是 Microsoft 重新构建的压缩包的构建号：`microsoft-jdk-25.0.5.1-1-linux-x64.tar.gz` 旁边的文件把它写作 `microsoft-jdk-25.0.5.1-linux-x64.tar.gz`。
+文件里列了好几个包时，取正在安装的那个包的那一行。只列了别的包的文件不给出摘要：Microsoft 为 macOS 上 11.0.14 的 EA 构建发布的文件，里面写的是 GA 构建，那个摘要会让本来没问题的安装失败。例外有两个。一是 Microsoft 重新构建的压缩包的构建号：`microsoft-jdk-25.0.5.1-1-linux-x64.tar.gz` 旁边的文件把它写作 `microsoft-jdk-25.0.5.1-linux-x64.tar.gz`。二是大小写：Foojay 列出的是 `microsoft-jdk-17.0.9-macOS-x64.tar.gz`，Microsoft 的文件把它写作 `microsoft-jdk-17.0.9-macos-x64.tar.gz`。
 
 哪些包带校验和因版本而异，有些发行版 Foojay 根本没有。各发行版最新的版本（2026-11-10）：
 

@@ -329,6 +329,24 @@ misses(
     MS_URI .. " has no digest for " .. OTHER,
     { MS_URI }
 )
+-- Foojay writes macOS where Microsoft's file writes macos (2027-01-02).
+local MAC = "microsoft-jdk-17.0.9-macOS-x64.tar.gz"
+local MAC_LISTED = "microsoft-jdk-17.0.9-macos-x64.tar.gz"
+local MAC_DIGEST = "36050e3a2457c970ebc74c53ccd2cf116f9306c1649520fe3f31ad9cf63fbe62"
+local MAC_URL = "https://aka.ms/download-jdk/" .. MAC
+local MAC_URI = "https://aka.ms/download-jdk/" .. MAC_LISTED .. ".sha256sum.txt"
+local mac = record({ filename = MAC, checksum_uri = MAC_URI, direct_download_uri = MAC_URL })
+files[MAC_URI] = MAC_DIGEST .. "  " .. MAC_LISTED
+finds(mac, "sha256", MAC_DIGEST, { MAC_URI })
+-- Another version, CPU or build is still another file.
+for _, other in ipairs({
+    "microsoft-jdk-17.0.8-macos-x64.tar.gz",
+    "microsoft-jdk-17.0.9-macos-aarch64.tar.gz",
+    "microsoft-jdk-17.0.9-1-macos-x64.tar.gz",
+}) do
+    files[MAC_URI] = MAC_DIGEST .. "  " .. other
+    misses(mac, MAC_URI .. " has no digest for " .. MAC, { MAC_URI })
+end
 files[URI] = GRAALCE_DIGEST .. "\n"
 
 -- Without Foojay knowing a checksum there is nothing to say: no algorithm, or
