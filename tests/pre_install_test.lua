@@ -186,6 +186,7 @@ local foojay = {
     },
     ["dragonwell 25.0.5"] = {
         file(pkg("25.0.5"), "Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux-jmods.tar.gz"),
+        file(pkg("25.0.5"), "Alibaba_Dragonwell_Standard_25.0.5.0.5.8_x64_linux-jmods.tar.gz"),
         file(pkg("25.0.5"), "Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux.tar.gz"),
     },
     ["windows dragonwell"] = {
