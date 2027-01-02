@@ -98,6 +98,10 @@ for d in ~/.vfox/cache/java/v-*/java-*; do ln -sfn "$d" ~/.jdks/"$(basename "$d"
 
 反过来，本机上已有、但不是 vfox 装的 JDK，可以用 `vfox link --detect java` 直接采用，而不用再下载一份。如果事先设置了 `VFOX_JAVA_JDKS_LINKS=1`，每次安装本来就会在 IDEA 的目录里留链接，也就不用手工加了。详见 [link.md](link.md)。
 
+## 另一个 Java 遮蔽了 vfox 选择的版本
+
+`vfox use` 之后，如果 `PATH` 中更靠前的目录提供了另一个 `java`，vfox 会给出警告，`vfox doctor` 会报告 `path.shadowed`。SDKMAN!、mise 和 asdf 是常见的第二个 Java 来源。SDKMAN! 要求在 `vfox activate` 之后初始化，所以它的目录可能抢先。可以把这个目录从 `PATH` 中移除，或把 vfox 的初始化行移到它后面。如果想移除另一个 Java，运行 `sdk uninstall java <version>`、`mise uninstall java@<version>` 或 `asdf uninstall java <version>`。mise 也可能把它的 shims 或 installs 目录加入 `PATH`。
+
 ## 报告问题
 
 请到 [version-fox/vfox-java](https://github.com/version-fox/vfox-java/issues) 提 issue，附上 `vfox --version` 和 `vfox info java` 的输出、操作系统和 CPU、你执行的命令以及它打印的全部内容。`vfox --debug <命令>` 会打印更多信息。Foojay 数据本身的错误请向 [Foojay](https://github.com/foojayio/discoapi) 反馈。
