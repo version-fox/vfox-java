@@ -82,7 +82,11 @@ function detect.list_children(dir, physical_dirs_only)
         return {}
     end
     local result = {}
-    for line in handle:lines() do
+    while true do
+        local line = handle:read("*l")
+        if line == nil then
+            break
+        end
         line = trim(line)
         if line ~= "" and line ~= "." and line ~= ".." then
             table.insert(result, detect.join(dir, line))
