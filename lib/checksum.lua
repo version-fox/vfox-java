@@ -85,6 +85,8 @@ end
 --- vfox compares it with the digest it computes: the entry with one of the
 --- file's names, else the one digest of a file that names none. Only digests of
 --- the algorithm count, so a file that lists a SHA-1 next to a SHA-256 is read.
+--- Names are compared without case: Foojay writes macOS in some of Microsoft's
+--- names where the vendor's file writes macos.
 --- A file that lists other files only, such as the one Microsoft published for
 --- the EA build of 11.0.14 for macOS, which names the GA build, or one with
 --- several digests and no names, gives none: the digest of another file would
@@ -108,7 +110,7 @@ function checksum.parse(content, kind, names)
     local wanted = {}
     for _, name in ipairs(names or {}) do
         if name ~= "" then
-            wanted[base_name(name)] = true
+            wanted[base_name(name):lower()] = true
         end
     end
     local matching, bare, listed = {}, {}, 0
@@ -118,7 +120,7 @@ function checksum.parse(content, kind, names)
                 table.insert(bare, entry)
             else
                 listed = listed + 1
-                if wanted[base_name(entry.name)] then
+                if wanted[base_name(entry.name):lower()] then
                     table.insert(matching, entry)
                 end
             end
