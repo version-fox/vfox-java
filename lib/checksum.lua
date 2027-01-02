@@ -146,6 +146,9 @@ end
 
 --- Returns what the download of a package is called: the name Foojay gives it,
 --- and the last part of its address, which vfox names the file after.
+--- Microsoft's rebuilt archives (microsoft-jdk-25.0.5.1-1-linux-x64.tar.gz) are
+--- also called by the name without the build number, as their checksum files
+--- give it.
 --- @param info table Foojay's record of the package
 --- @return string[]
 local function names_of(info)
@@ -160,6 +163,12 @@ local function names_of(info)
     end)
     if name ~= "" and name ~= filename then
         table.insert(names, name)
+    end
+    for i = 1, #names do
+        local short, count = names[i]:gsub("^(microsoft%-jdk%-[%d.]+)%-%d+%-", "%1-")
+        if count > 0 then
+            table.insert(names, short)
+        end
     end
     return names
 end

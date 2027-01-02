@@ -295,6 +295,32 @@ misses(
     { URI }
 )
 misses(record({ filename = false, checksum_uri = URI }), URI .. " has no digest for the file", { URI })
+
+-- Microsoft's rebuilt archives have a build number after the version, which the
+-- checksum file next to them leaves out of the name (2027-01-02).
+local MS_REBUILT = "microsoft-jdk-25.0.5.1-1-linux-x64.tar.gz"
+local MS_LISTED = "microsoft-jdk-25.0.5.1-linux-x64.tar.gz"
+local MS_DIGEST = "324a459d9263a8d4dfb8984ab951cf85808c3a67cfc26d015ae691dea36980c3"
+local MS_URL = "https://aka.ms/download-jdk/" .. MS_REBUILT
+local MS_URI = MS_URL .. ".sha256sum.txt"
+local function microsoft(filename)
+    return record({ filename = filename, checksum_uri = MS_URI, direct_download_uri = MS_URL })
+end
+files[MS_URI] = MS_DIGEST .. "  " .. MS_LISTED
+finds(microsoft(MS_REBUILT), "sha256", MS_DIGEST, { MS_URI })
+finds(microsoft(false), "sha256", MS_DIGEST, { MS_URI })
+-- A file that gives the whole name is read as before.
+files[MS_URI] = MS_DIGEST .. "  " .. MS_REBUILT
+finds(microsoft(MS_REBUILT), "sha256", MS_DIGEST, { MS_URI })
+-- Another version, system or build is still another file.
+for _, other in ipairs({
+    "microsoft-jdk-25.0.5-linux-x64.tar.gz",
+    "microsoft-jdk-25.0.5.1-linux-aarch64.tar.gz",
+    "microsoft-jdk-25.0.5.1-2-linux-x64.tar.gz",
+}) do
+    files[MS_URI] = MS_DIGEST .. "  " .. other
+    misses(microsoft(MS_REBUILT), MS_URI .. " has no digest for " .. MS_REBUILT, { MS_URI })
+end
 files[URI] = GRAALCE_DIGEST .. "\n"
 
 -- Without Foojay knowing a checksum there is nothing to say: no algorithm, or
