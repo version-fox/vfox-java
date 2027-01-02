@@ -173,6 +173,25 @@ local foojay = {
         file(pkg("22.1.0.1"), "graalvm-svm-java17-linux-gluon-22.1.0.1-Final.tar.gz", "17"),
         file(pkg("21.2", false, "zip"), "graalvm-svm-linux-gluon-21.2.0-dev.zip", "21.2"),
     },
+    -- Dragonwell 25.0.5 and 25.0.5.1 come with archives of the .jmod files alone,
+    -- which Foojay lists as JDKs, on Linux x64 first. Observed on 2027-01-02;
+    -- abridged, and on Windows without the Standard edition, whose JDK is first.
+    ["dragonwell"] = {
+        file(pkg("25.0.5.1"), "Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux-jmods.tar.gz"),
+        file(pkg("25.0.5.1"), "Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux.tar.gz"),
+        file(pkg("25.0.5.1"), "Alibaba_Dragonwell_Extended_25.0.5.1.6.2_x64_linux.tar.gz"),
+        file(pkg("25.0.5.1"), "Alibaba_Dragonwell_Extended_25.0.5.1.6.2_x64_linux-jmods.tar.gz"),
+        file(pkg("25.0.5"), "Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux-jmods.tar.gz"),
+        file(pkg("25.0.5"), "Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux.tar.gz"),
+    },
+    ["dragonwell 25.0.5"] = {
+        file(pkg("25.0.5"), "Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux-jmods.tar.gz"),
+        file(pkg("25.0.5"), "Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux.tar.gz"),
+    },
+    ["windows dragonwell"] = {
+        file(pkg("25.0.5.1", false, "zip"), "Alibaba_Dragonwell_Extended_25.0.5.1.6.2_x64_windows-jmods.zip"),
+        file(pkg("25.0.5.1", false, "zip"), "Alibaba_Dragonwell_Extended_25.0.5.1.6.2_x64_windows.zip"),
+    },
     -- Among OJDKBuild's Windows JDKs Foojay lists JREs, installer bundles, which
     -- have the JDK one directory down, and RHEL 6 builds for Linux.
     ["windows ojdk_build 11.0.14"] = {
@@ -844,6 +863,7 @@ assert(
 check("17-ojdkbld", "17.0.3-ojdkbld", true, "/java-17-openjdk-17.0.3.0.6-1.win.x86_64.zip")
 check("11.0.14-ojdkbld", "11.0.14-ojdkbld", false, ".windows.ojdkbuild.x86_64.zip")
 check("8.0.161-ojdkbld", "8.0.161+14-ojdkbld", false, ".b14.ojdkbuild.windows.x86_64.zip")
+check("25-albba", "25.0.5.1-albba", true, "/Alibaba_Dragonwell_Extended_25.0.5.1.6.2_x64_windows.zip")
 RUNTIME.osType = "linux"
 
 -- The distributions in others install by their short and long names, each from
@@ -876,6 +896,9 @@ assert(
     table.concat(gln, " ") == "23+25-gln 22.1.0.1-gln 21.2-gln",
     "Available gln: unexpected " .. table.concat(gln, " ")
 )
+-- Dragonwell installs the JDK, not the archive of .jmod files listed before it.
+check("25-albba", "25.0.5.1-albba", true, "/Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux.tar.gz")
+check("25.0.5-albba", "25.0.5-albba", false, "/Alibaba_Dragonwell_Extended_25.0.5.0.5.8_x64_linux.tar.gz")
 -- OpenLogic installs from a zip on macOS, where it ships no tar.gz.
 RUNTIME.osType = "darwin"
 check("25-opnlgc", "25.0.4+7-opnlgc", true, ".zip")

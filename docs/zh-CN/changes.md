@@ -10,6 +10,7 @@
 
 - [`vfox link --detect java`](link.md) 会跳过没有编译器的 JRE。0.6.6 版可能把 JRE 链接为同一版本的 JDK，导致之后安装 JDK 时提示已安装。
 - [`.sdkmanrc`](sdkmanrc.md) 中的 `java = 21.0.8-tem # LTS` 等配置现在能选中项目指定的 JDK。0.6.6 版遇到空白字符或注释时可能仍使用全局 JDK。如果多行指定了 `java`，则以最后一个非空值为准。
+- 在 Linux 上，`vfox install java@25-albba` 和 `java@25.0.5-albba` 现在安装 Dragonwell 的 JDK。0.6.6 版下载的可能是只含 `.jmod` 文件的压缩包，里面没有 `java` 命令，安装却仍显示成功。这样的安装可以用 `vfox install --reinstall java@25.0.5.1-albba` 修复（[#134](https://github.com/version-fox/vfox-java/issues/134)）。
 
 ## 0.6.6（2026-11-10）
 

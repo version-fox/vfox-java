@@ -36,6 +36,18 @@ local other_archive_type = {
 -- Fixes for the packages Foojay lists for a distribution, each returning the
 -- ones to keep.
 local fixes = {
+    -- Dragonwell 25.0.5 and 25.0.5.1 come with archives that hold only the
+    -- .jmod files (Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux-jmods.tar.gz).
+    -- Foojay lists them as JDKs, some before the JDK itself.
+    dragonwell = function(packages)
+        local result = {}
+        for _, package in ipairs(packages) do
+            if not (package.filename or ""):find("-jmods.", 1, true) then
+                table.insert(result, package)
+            end
+        end
+        return result
+    end,
     -- Among OJDKBuild's Windows JDKs, Foojay lists JREs
     -- (java-17-openjdk-17.0.3.0.6-1.jre.win.x86_64.zip), installer bundles,
     -- which have the JDK one directory down, and RHEL 6 builds for Linux
