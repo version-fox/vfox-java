@@ -11,6 +11,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 - [`vfox link --detect java`](link.md) skips JREs without a compiler. In 0.6.6 a linked JRE could make `vfox install` report that the JDK of the same build was already installed.
 - A [`.sdkmanrc`](sdkmanrc.md) entry such as `java = 21.0.8-tem # LTS` now selects the project's JDK. In 0.6.6, spaces or a comment could leave the global JDK in use. If several lines set `java`, the last non-empty value wins.
 - `vfox install java@25-albba` and `java@25.0.5-albba` install the Dragonwell JDK on Linux. In 0.6.6 they could download an archive of `.jmod` files without a `java` command, and the install still reported success. `vfox install --reinstall java@25.0.5.1-albba` repairs such an install ([#134](https://github.com/version-fox/vfox-java/issues/134)).
+- Microsoft's rebuilt archives, such as `java@25.0.5.1+1-ms`, are verified against the SHA-256 that Microsoft publishes. 0.6.6 installs them with `Cannot verify the download`, because the checksum file leaves the build number out of the archive's name.
 
 ## 0.6.6 (2026-11-10)
 
