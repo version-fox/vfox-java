@@ -117,6 +117,12 @@ It also works where SDKMAN does not. SDKMAN is a set of bash scripts, so on Wind
 
 See [docs/sdkman.md](docs/sdkman.md) for when to use the plugin, the other commands and what differs.
 
+## Native headers and libraries (Unreleased)
+
+`vfox include-path java` and `vfox lib-path java` print the JDK's `include` and
+`lib` directories when they exist. Native builds also need the platform folder
+under `include`, such as `include/linux`, `include/win32` or `include/darwin`.
+
 ## Documentation
 
 **Using the plugin**

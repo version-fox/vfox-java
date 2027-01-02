@@ -6,6 +6,7 @@
 
 ## 未发布
 
+- `vfox include-path java` 和 `vfox lib-path java` 现在会打印 JDK 已存在的 `include` 和 `lib` 目录，供原生构建使用（[#151](https://github.com/version-fox/vfox-java/issues/151)）。
 - [JDK 检测](link.md) 现在能从 mise 自定义数据目录和 Windows 默认目录找到 JDK，链接实际版本而非会变动的别名，也能找到 Windows runner 工具缓存中的 JDK。
 
 - [`vfox link --detect java`](link.md) 会跳过没有编译器的 JRE。0.6.6 版可能把 JRE 链接为同一版本的 JDK，导致之后安装 JDK 时提示已安装。
