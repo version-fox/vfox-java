@@ -94,13 +94,13 @@ function idea_links.link_command(link, target)
         local parent = link:match("^(.*)\\[^\\]+$") or link:match("^(.*)/[^/]+$") or ""
         return "mkdir "
             .. cmd_quote(parent)
-            .. " 2>nul & if exist "
+            .. " 2>nul & (if exist "
             .. cmd_quote(link)
             .. " (fsutil reparsepoint query "
             .. cmd_quote(link)
             .. " >nul 2>&1 || (echo Not a link, left alone: "
-            .. link
-            .. " 1>&2 & exit /b 0)) & rmdir "
+            .. cmd_quote(link)
+            .. " 1>&2 & exit /b 0))) & rmdir "
             .. cmd_quote(link)
             .. " 2>nul & mklink /J "
             .. cmd_quote(link)
