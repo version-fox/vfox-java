@@ -30,6 +30,8 @@ nvm manages Node.js only, so there is nothing Java-related to find in it.
 
 A found JDK is named the way `vfox install` names it: the runtime version from its `release` file, then `-<short name>`, then `-fx` for JavaFX builds and nothing for OpenJDK. Gradle's Temurin 17, for example, becomes `17.0.21+9-tem`. Entries that are already installed or linked are skipped.
 
+Unreleased: for a new link, `vfox doctor` reports `sdk.drift` when the runtime version or implementor in the JDK's `release` file changes. A linked directory without a `release` file records no JDK facts. The notice leaves the link as it is; run `vfox link --force java@<name> <dir>` to record the current JDK.
+
 ## Automatic links on install (opt-in)
 
 `vfox link --detect` adopts JDKs into vfox. The other direction — letting Gradle and IntelliJ IDEA find every JDK vfox installed — is opt-in per install: set `VFOX_JAVA_JDKS_LINKS` to `1` (also `true`, `yes` or `on`) before installing:

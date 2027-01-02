@@ -6,6 +6,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
+- `vfox doctor` now reports `sdk.drift` when the runtime version or implementor in a linked JDK's `release` file changes ([#152](https://github.com/version-fox/vfox-java/issues/152)).
 - [JDK detection](link.md) finds mise installations in its configured data directory or Windows default, links the real build instead of a moving alias, and finds JDKs in the Windows runner tool cache.
 
 - [`vfox link --detect java`](link.md) skips JREs without a compiler. In 0.6.6 a linked JRE could make `vfox install` report that the JDK of the same build was already installed.
