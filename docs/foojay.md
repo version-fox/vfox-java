@@ -174,7 +174,7 @@ The digest in Foojay's record goes first. It comes from Foojay and not from the 
 - `sha256sum`'s `<digest>  <name>`, with a `*` before the name for a binary file (Microsoft, JetBrains, Semeru, SAP Machine),
 - BSD's `MD5 (<name>) = <digest>` (Tencent Kona).
 
-A file that lists several packages gives the line of the one being installed. One that lists others only gives none: Microsoft's file for its EA build of 11.0.14 for macOS names the GA build, and that digest would fail an install that is fine.
+A file that lists several packages gives the line of the one being installed. One that lists others only gives none: Microsoft's file for its EA build of 11.0.14 for macOS names the GA build, and that digest would fail an install that is fine. The one difference the plugin allows for is the build number of Microsoft's rebuilt archives: the file next to `microsoft-jdk-25.0.5.1-1-linux-x64.tar.gz` calls it `microsoft-jdk-25.0.5.1-linux-x64.tar.gz`.
 
 Which packages come with a checksum varies by release, and Foojay holds none for some distributions. For the newest releases (2026-11-10):
 
